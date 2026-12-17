@@ -57,6 +57,12 @@ export function formatLongDate(iso) {
     return `${weekday}, ${d.day} de ${MONTHS[d.month]} de ${d.year}`;
 }
 
+/** "2025-05-30" o "2025-05-30 10:15:00" (DATETIME) → "30 de mayo de 2025". */
+export function formatDate(value) {
+    const d = parseISODate(value);
+    return d ? `${d.day} de ${MONTHS[d.month]} de ${d.year}` : '';
+}
+
 /** (2025, 6) → "Julio de 2025". */
 export function formatMonthYear(year, month) {
     return capitalize(`${MONTHS[month]} de ${year}`);

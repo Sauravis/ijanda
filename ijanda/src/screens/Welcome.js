@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -30,7 +30,8 @@ function coverWithFocalPoint(containerW, containerH, { aspectRatio, focalX = 0.5
   };
 }
 
-export default function Welcome({ setIsLoggedIn, navigation }) {
+// El cierre de sesión está en la pestaña Perfil (con confirmación).
+export default function Welcome({ navigation }) {
   const [user, setUser] = useState(null);
   const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
@@ -47,13 +48,6 @@ export default function Welcome({ setIsLoggedIn, navigation }) {
     };
     loadUser();
   }, []);
-
-  // Al poner isLoggedIn a false, AppNavigator muestra el flujo de acceso (Home).
-  // No hace falta navigation.reset: 'Home' no existe dentro de las pestañas y solo generaba un aviso.
-  const handleLogout = async () => {
-    await AsyncStorage.removeItem('user');
-    setIsLoggedIn(false);
-  };
 
   const handleCategorySelect = (categoryName) => {
     navigation.navigate('PlaceListScreen', { category: categoryName });
@@ -92,16 +86,6 @@ export default function Welcome({ setIsLoggedIn, navigation }) {
               </View>
               <AppText style={styles.brandText}>iJanda</AppText>
             </View>
-
-            <Pressable
-              onPress={handleLogout}
-              role="button"
-              aria-label="Cerrar sesión"
-              hitSlop={8}
-              style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
-            >
-              <MaterialCommunityIcons name="logout" size={20} color={colors.warmWhite} />
-            </Pressable>
           </View>
 
           <View style={styles.heroBottom}>
@@ -160,7 +144,7 @@ const styles = StyleSheet.create({
   heroTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    minHeight: 44, // misma altura que cuando tenía el botón de cerrar sesión
     paddingHorizontal: spacing.lg,
   },
   brand: {
@@ -181,19 +165,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     lineHeight: 30,
     color: colors.warmWhite,
-  },
-  iconButton: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 252, 247, 0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 252, 247, 0.35)',
-  },
-  iconButtonPressed: {
-    backgroundColor: 'rgba(255, 252, 247, 0.3)',
   },
   heroBottom: {
     paddingHorizontal: spacing.lg,
