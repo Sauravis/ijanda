@@ -18,7 +18,6 @@ export async function login(email, password) {
 
 export async function register(username, email, password) {
     try {
-        console.log(JSON.stringify({ username, email, password }));
         const response = await fetch('http://localhost:8000/users', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

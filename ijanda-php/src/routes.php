@@ -5,8 +5,6 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 return function (App $app) {
-    $app->addBodyParsingMiddleware();
-
     // Middleware para CORS
     $app->add(function ($request, $handler) {
         $response = $handler->handle($request);
@@ -24,15 +22,6 @@ return function (App $app) {
     $app->get('/', function (Request $request, Response $response, $args) {
         $response->getBody()->write('Hello, server up');
         return $response;
-    });
-
-    $app->get('/users', function (Request $request, Response $response, $args) {
-        $db = $this->get('db');
-        $stmt = $db->query("SELECT * FROM users");
-        $usuarios = $stmt->fetchAll();
-
-        $response->getBody()->write(json_encode($usuarios));
-        return $response->withHeader('Content-Type', 'application/json');
     });
 
     $app->post('/login', function (Request $request, Response $response, $args) {
