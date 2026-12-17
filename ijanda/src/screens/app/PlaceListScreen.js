@@ -1,75 +1,157 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { placesByCategory } from '../../services/placeService';
-import PlaceItem from '../../components/PlaceItem';
-import { useFavorites } from '../../context/FavoriteContext';
+import PlaceCard, { PLACE_GRID, PlaceCardSkeleton, getPlaceGridLayout } from '../../components/PlaceCard';
+import { AppText, Button, Notice } from '../../components/ui';
+import { colors, radius, spacing } from '../../theme';
 
+/**
+ * Lugares de una categoría. Una sola llamada a la API (GET /places?name=)
+ * por categoría; los favoritos se leen del contexto, sin peticiones extra.
+ */
 export default function PlaceList({ route, navigation }) {
     const { category } = route.params;
     const [places, setPlaces] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
+    const [notice, setNotice] = useState(null);
+    const hideNotice = useCallback(() => setNotice(null), []);
 
-    const { favoriteIds, addFavorite, removeFavorite } = useFavorites();
+    const { width: windowWidth } = useWindowDimensions();
+    const { columns, cardWidth, contentWidth } = getPlaceGridLayout(windowWidth);
+    const sidePadding = (windowWidth - contentWidth) / 2;
 
-    // Obtener ancho pantalla para calcular columnas y tamaño tarjeta
-    const { width } = useWindowDimensions();
-    const CONTAINER_PADDING = 20 * 2; // padding container horizontal * 2
-    const CARD_MARGIN = 10; // margen entre tarjetas
-    const MAX_CARD_WIDTH = 180;
+    // El nombre de la categoría pasa a la cabecera (antes se repetía en el cuerpo).
+    useLayoutEffect(() => {
+        navigation.setOptions({ title: category });
+    }, [navigation, category]);
 
-    // Calcular columnas y tamaño tarjeta
-    const numColumns = Math.floor((width - CONTAINER_PADDING) / (MAX_CARD_WIDTH + CARD_MARGIN * 2)) || 1;
-    const CARD_WIDTH = (width - CONTAINER_PADDING - CARD_MARGIN * 2 * numColumns) / numColumns;
-
-    useEffect(() => {
-        setLoading(true);
-        placesByCategory(category.toLowerCase())
-            .then(data => setPlaces(data))
-            .catch(error => console.error(error))
-            .finally(() => setLoading(false));
+    const loadPlaces = useCallback(async (isCancelled = () => false) => {
+        setStatus('loading');
+        try {
+            const data = await placesByCategory(category.toLowerCase());
+            if (isCancelled()) return;
+            setPlaces(Array.isArray(data) ? data : []);
+            setStatus('ready');
+        } catch (error) {
+            if (isCancelled()) return;
+            console.error('Error cargando lugares:', error);
+            setStatus('error');
+        }
     }, [category]);
 
-    const handlePlacePress = (placeId) => {
-        navigation.navigate('PlaceScreen', { placeId });
+    useEffect(() => {
+        let cancelled = false;
+        loadPlaces(() => cancelled);
+        return () => {
+            cancelled = true;
+        };
+    }, [loadPlaces]);
+
+    const openPlace = (place) => {
+        navigation.navigate('PlaceScreen', { placeId: place.id });
     };
 
-    if (loading) {
-        return <ActivityIndicator size="large" style={{ marginTop: 50 }} />;
+    let content;
+    if (status === 'loading') {
+        content = (
+            <View
+                style={[styles.skeletons, { paddingHorizontal: sidePadding }]}
+                aria-busy
+                accessibilityLabel={`Cargando lugares de ${category}`}
+            >
+                {Array.from({ length: columns * 2 }, (_, i) => (
+                    <PlaceCardSkeleton key={i} width={cardWidth} />
+                ))}
+            </View>
+        );
+    } else if (status === 'error') {
+        content = (
+            <View style={[styles.messageWrap, { paddingHorizontal: sidePadding }]}>
+                <View style={styles.message}>
+                    <MaterialCommunityIcons name="alert-circle-outline" size={32} color={colors.textMuted} />
+                    <AppText variant="body" color="textMuted" align="center" style={styles.messageText}>
+                        No se pudieron cargar los lugares.{'\n'}Comprueba tu conexión e inténtalo de nuevo.
+                    </AppText>
+                    <Button title="Reintentar" variant="secondary" icon="refresh" fullWidth={false} onPress={() => loadPlaces()} />
+                </View>
+            </View>
+        );
+    } else {
+        content = (
+            <FlatList
+                key={columns} // FlatList no admite cambiar numColumns en caliente
+                data={places}
+                keyExtractor={(item) => String(item.id)}
+                numColumns={columns}
+                columnWrapperStyle={columns > 1 ? { columnGap: PLACE_GRID.gap } : undefined}
+                ItemSeparatorComponent={() => <View style={{ height: PLACE_GRID.gap }} />}
+                contentContainerStyle={[styles.list, { paddingHorizontal: sidePadding }]}
+                ListHeaderComponent={
+                    places.length > 0 ? (
+                        <AppText variant="caption" color="textMuted" style={styles.count}>
+                            {places.length === 1 ? '1 lugar' : `${places.length} lugares`}
+                        </AppText>
+                    ) : null
+                }
+                ListEmptyComponent={
+                    <View style={styles.message}>
+                        <MaterialCommunityIcons name="map-search-outline" size={32} color={colors.textMuted} />
+                        <AppText variant="body" color="textMuted" align="center" style={styles.messageTextLast}>
+                            Todavía no hay lugares en esta categoría.
+                        </AppText>
+                    </View>
+                }
+                renderItem={({ item }) => (
+                    <PlaceCard place={item} width={cardWidth} onPress={openPlace} onFavoriteError={setNotice} />
+                )}
+            />
+        );
     }
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>{category}</Text>
-
-            <FlatList
-                data={places}
-                keyExtractor={(item) => item.id.toString()}
-                numColumns={numColumns}
-                contentContainerStyle={{ paddingHorizontal: 20 }}
-                columnWrapperStyle={numColumns > 1 ? { justifyContent: 'flex-start' } : undefined}
-                renderItem={({ item }) => (
-                    <PlaceItem
-                        place={item}
-                        onPress={handlePlacePress}
-                        isFavoriteProp={favoriteIds.includes(item.id)}
-                        onToggleFavorite={() => {
-                            if (favoriteIds.includes(item.id)) {
-                                removeFavorite(item.id);
-                            } else {
-                                addFavorite(item.id);
-                            }
-                        }}
-                        cardSize={CARD_WIDTH}
-                        margin={CARD_MARGIN}
-                    />
-                )}
-                key={numColumns} // para forzar render al cambiar columnas
-            />
+            {content}
+            <Notice message={notice} onHide={hideNotice} />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, paddingTop: 30, backgroundColor: '#f5f5f5' },
-    title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20, paddingHorizontal: 20 },
+    container: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
+    list: {
+        paddingTop: spacing.md,
+        paddingBottom: spacing.xxl,
+    },
+    count: {
+        marginBottom: spacing.sm,
+    },
+    skeletons: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: PLACE_GRID.gap,
+        paddingTop: spacing.md + 28, // misma posición que las tarjetas bajo el contador
+    },
+    messageWrap: {
+        paddingTop: spacing.xl,
+    },
+    message: {
+        alignItems: 'center',
+        paddingVertical: spacing.xl,
+        paddingHorizontal: spacing.md,
+        borderRadius: radius.lg,
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.border,
+    },
+    messageText: {
+        marginTop: spacing.xs,
+        marginBottom: spacing.md,
+    },
+    messageTextLast: {
+        marginTop: spacing.xs,
+    },
 });
