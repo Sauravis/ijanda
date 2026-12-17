@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
@@ -7,7 +7,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CategoryGrid from '../components/CategoryGrid';
 import { AppText, PhotoScrim } from '../components/ui';
-import { colors, fontFamily, radius, spacing } from '../theme';
+import { colors, fontFamily, radius, spacing, touchTarget } from '../theme';
 import { HERO_IMAGE } from '../constants/categories';
 import { coverWithFocalPoint } from '../utils/imageLayout';
 
@@ -94,6 +94,19 @@ export default function Welcome({ navigation }) {
               ¿Qué te apetece descubrir hoy?
             </AppText>
 
+            {/* Acceso a la búsqueda: parece un campo, pero abre la pantalla «Buscar». */}
+            <Pressable
+              onPress={() => navigation.navigate('SearchScreen')}
+              role="button"
+              aria-label="Buscar lugares por nombre o localidad"
+              style={({ pressed }) => [styles.searchEntry, pressed && styles.searchEntryPressed]}
+            >
+              <MaterialCommunityIcons name="magnify" size={22} color={colors.textMuted} />
+              <AppText variant="body" color="textMuted" style={styles.searchEntryText} numberOfLines={1}>
+                Busca un lugar o una localidad
+              </AppText>
+            </Pressable>
+
             <AppText variant="h3" style={styles.sectionTitle}>
               Elige una categoría
             </AppText>
@@ -177,6 +190,24 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     marginTop: spacing.xxs,
+  },
+  searchEntry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: touchTarget,
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  searchEntryPressed: {
+    backgroundColor: colors.primarySoft,
+  },
+  searchEntryText: {
+    flex: 1,
+    marginLeft: spacing.xs,
   },
   sectionTitle: {
     marginTop: spacing.xl,

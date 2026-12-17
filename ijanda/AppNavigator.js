@@ -10,6 +10,7 @@ import Home from './src/screens/Home';
 import AuthScreen from './src/screens/AuthScreen';
 import Welcome from './src/screens/Welcome';
 import PlaceListScreen from './src/screens/app/PlaceListScreen';
+import SearchScreen from './src/screens/app/SearchScreen';
 import PlaceScreen from './src/screens/app/PlaceScreen';
 import FavoritesScreen from './src/screens/app/FavoritesScreen';
 import EventsScreen from './src/screens/app/EventsScreen';
@@ -58,6 +59,11 @@ function ExploreNavigator({ setIsLoggedIn }) {
                 {/* Welcome gestiona su propia zona segura: la foto llega bajo la barra de estado. */}
                 {props => <Welcome {...props} setIsLoggedIn={setIsLoggedIn} />}
             </ExploreStack.Screen>
+            <ExploreStack.Screen
+                name="SearchScreen"
+                options={{ title: 'Buscar' }}
+                component={SearchScreen}
+            />
             <ExploreStack.Screen
                 name="PlaceListScreen"
                 options={{ title: 'Lugares' }}
