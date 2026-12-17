@@ -24,19 +24,21 @@ const FavoritesStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 // ---------------------------------------------------------------------------
-// Flujo sin sesión (sin cambios)
+// Flujo sin sesión: portada → iniciar sesión / crear cuenta.
+// Las dos pantallas dibujan su propia cabecera sobre la foto (y su botón de volver).
 // ---------------------------------------------------------------------------
 function AuthStack({ setIsLoggedIn }) {
     return (
-        <Stack.Navigator>
+        <Stack.Navigator screenOptions={{ ...headerOptions, headerShown: false }}>
             <Stack.Screen
                 name="Home"
                 component={Home}
-                options={{ headerShown: true, title: 'Inicio' }}
+                options={{ title: 'iJanda' }}
             />
             <Stack.Screen
                 name="Auth"
-                options={{ headerShown: true, title: 'Autenticación' }}
+                // El título (pestaña del navegador) lo actualiza AuthScreen según el modo.
+                options={{ title: 'Iniciar sesión' }}
             >
                 {props => <AuthScreen {...props} setIsLoggedIn={setIsLoggedIn} />}
             </Stack.Screen>
@@ -145,9 +147,15 @@ export default function AppNavigator() {
     const [isLoggedIn, setIsLoggedIn] = useState(null);
 
     useEffect(() => {
-        AsyncStorage.getItem('user').then(user => {
-            setIsLoggedIn(!!user);
-        });
+        AsyncStorage.getItem('user')
+            .then(user => {
+                setIsLoggedIn(!!user);
+            })
+            .catch(() => {
+                // Si no se puede leer el almacenamiento, se muestra el inicio en vez
+                // de dejar la app en blanco; la sesión guardada no se borra.
+                setIsLoggedIn(false);
+            });
     }, []);
 
     if (isLoggedIn === null) return null;

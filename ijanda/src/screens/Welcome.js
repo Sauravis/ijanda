@@ -9,26 +9,9 @@ import CategoryGrid from '../components/CategoryGrid';
 import { AppText, PhotoScrim } from '../components/ui';
 import { colors, fontFamily, radius, spacing } from '../theme';
 import { HERO_IMAGE } from '../constants/categories';
+import { coverWithFocalPoint } from '../utils/imageLayout';
 
 const CONTENT_MAX_WIDTH = 720; // en tablet/web el contenido no se estira de lado a lado
-
-// Calcula tamaño y desplazamiento para que la imagen cubra el contenedor ("cover")
-// manteniendo visible su punto de interés (focalX/focalY), en vez de recortar por el centro.
-function coverWithFocalPoint(containerW, containerH, { aspectRatio, focalX = 0.5, focalY = 0.5 }) {
-  let width = containerW;
-  let height = containerW / aspectRatio;
-  if (height < containerH) {
-    height = containerH;
-    width = containerH * aspectRatio;
-  }
-  const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
-  return {
-    width,
-    height,
-    left: clamp(containerW / 2 - focalX * width, containerW - width, 0),
-    top: clamp(containerH / 2 - focalY * height, containerH - height, 0),
-  };
-}
 
 // El cierre de sesión está en la pestaña Perfil (con confirmación).
 export default function Welcome({ navigation }) {

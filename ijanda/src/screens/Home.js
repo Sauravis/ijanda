@@ -1,111 +1,166 @@
-import React from 'react';
-import { Text, View, TouchableOpacity, StyleSheet, Image } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
-import Layout from './Layout';
+import React, { useState } from 'react';
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { StatusBar } from 'expo-status-bar';
+import { useIsFocused } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppText, Button, PhotoScrim } from '../components/ui';
+import { colors, fontFamily, radius, spacing, typography } from '../theme';
+import { HERO_IMAGE } from '../constants/categories';
+import { coverWithFocalPoint } from '../utils/imageLayout';
 
-const iconMap = {
-    Senderos: 'hiking',
-    Playas: 'umbrella-beach',
-    Monumentos: 'landmark',
-    Gastronomía: 'utensils',
-    Fiestas: 'music',
-    Alojamiento: 'hotel',
-};
+const CONTENT_MAX_WIDTH = 480;
 
-export default function Home() {
-    const navigation = useNavigation();
+// Portada sin sesión: fotografía de La Janda a pantalla completa y acceso a la cuenta.
+export default function Home({ navigation }) {
+    const insets = useSafeAreaInsets();
+    const isFocused = useIsFocused();
+    const window = useWindowDimensions();
+    const [size, setSize] = useState({ width: window.width, height: window.height });
+    const [contentHeight, setContentHeight] = useState(null);
+
+    const imageFrame = coverWithFocalPoint(size.width, size.height, HERO_IMAGE);
+
+    // Velo: algo de sombra arriba (barra de estado) y mucha desde un poco por encima
+    // del texto hasta abajo. Se coloca según dónde quede el texto en cada pantalla:
+    // en móviles bajos el texto sube hacia el cielo, que es la zona más clara.
+    // El texto va pegado abajo: su borde superior es el alto total menos el margen inferior
+    // y el alto del bloque (en web, onLayout solo avisa de cambios de tamaño, no de posición).
+    const bottomPadding = insets.bottom + spacing.xxl;
+    const contentTop = contentHeight == null ? null : size.height - bottomPadding - contentHeight;
+    const textStart = contentTop == null ? 0.55 : Math.min(Math.max(contentTop / size.height, 0.2), 0.8);
+    const fadeStart = Math.max(textStart - 0.15, 0.12);
+    const scrimStops = [[0, 0.45], [Math.min(0.2, fadeStart - 0.01), 0.1], [fadeStart, 0.2], [textStart, 0.62], [1, 0.9]];
 
     return (
-        <Layout>
-            <View style={styles.container}>
-                {/* Logo */}
-                <Image
-                    source={require('../../assets/logo.png')}
-                    style={styles.logo}
-                    resizeMode="contain"
-                />
+        <View
+            style={styles.root}
+            onLayout={(e) => {
+                const { width, height } = e.nativeEvent.layout;
+                if (width !== size.width || height !== size.height) setSize({ width, height });
+            }}
+        >
+            <StatusBar style={isFocused ? 'light' : 'dark'} />
 
-                {/* Título */}
-                <Text style={styles.title}>iJanda</Text>
+            <Image
+                source={HERO_IMAGE.source}
+                style={[styles.image, imageFrame]}
+                resizeMode="cover"
+                role="img"
+                aria-label={HERO_IMAGE.label}
+            />
+            <PhotoScrim stops={scrimStops} />
 
-                {/* Iconos debajo del título */}
-                <View style={styles.iconRow}>
-                    {Object.entries(iconMap).map(([label, icon]) => (
-                        <View style={styles.iconItem} key={label}>
-                            <FontAwesome5 name={icon} size={24} color="#4CAF50" />
+            <ScrollView
+                style={StyleSheet.absoluteFill}
+                contentContainerStyle={[
+                    styles.scrollContent,
+                    {
+                        paddingTop: insets.top + spacing.xl,
+                        paddingBottom: bottomPadding,
+                        paddingLeft: insets.left + spacing.xl,
+                        paddingRight: insets.right + spacing.xl,
+                    },
+                ]}
+                showsVerticalScrollIndicator={false}
+            >
+                <View
+                    style={styles.content}
+                    onLayout={(e) => {
+                        const h = Math.round(e.nativeEvent.layout.height);
+                        if (h !== contentHeight) setContentHeight(h);
+                    }}
+                >
+                    <View style={styles.kickerRow}>
+                        <View style={styles.brandMark} aria-hidden>
+                            <MaterialCommunityIcons name="map-marker" size={14} color={colors.primary} />
                         </View>
-                    ))}
+                        <AppText variant="caption" color="warmWhite">
+                            La Janda · Cádiz
+                        </AppText>
+                    </View>
+
+                    <AppText variant="display" color="warmWhite" style={styles.title}>
+                        iJanda
+                    </AppText>
+
+                    {/* Lema: misma letra que h2, pero no es un encabezado para lectores de pantalla. */}
+                    <AppText variant="body" color="warmWhite" style={styles.tagline}>
+                        Vive La Janda.
+                    </AppText>
+                    <AppText variant="body" color="warmWhite" style={styles.subtitle}>
+                        Explora. Descubre. Disfruta.
+                    </AppText>
+
+                    <View style={styles.actions}>
+                        <Button
+                            title="Iniciar sesión"
+                            icon="login"
+                            variant="light"
+                            onPress={() => navigation.navigate('Auth', { mode: 'login' })}
+                        />
+                        <Button
+                            title="Crear cuenta"
+                            icon="account-plus-outline"
+                            variant="outlineLight"
+                            onPress={() => navigation.navigate('Auth', { mode: 'register' })}
+                            style={styles.secondaryAction}
+                        />
+                    </View>
                 </View>
-
-                {/* Subtítulo */}
-                <Text style={styles.subtitle}>Vive La Janda.</Text>
-
-                {/* Texto descriptivo */}
-                <Text style={styles.description}>Explora. Descubre. Disfruta.</Text>
-
-                {/* Botón */}
-                <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Auth')}>
-                    <Text style={styles.buttonText}>Entrar</Text>
-                </TouchableOpacity>
-            </View>
-        </Layout>
+            </ScrollView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
+    root: {
         flex: 1,
-        backgroundColor: '#fff',
+        overflow: 'hidden',
+        backgroundColor: colors.olive900, // visible mientras carga la foto
+    },
+    image: {
+        position: 'absolute',
+    },
+    scrollContent: {
+        flexGrow: 1,
+        justifyContent: 'flex-end',
+    },
+    content: {
+        width: '100%',
+        maxWidth: CONTENT_MAX_WIDTH,
+        alignSelf: 'center',
+    },
+    kickerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    brandMark: {
+        width: 24,
+        height: 24,
+        borderRadius: radius.pill,
+        backgroundColor: colors.warmWhite,
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 20,
-    },
-    logo: {
-        width: 100,
-        height: 100,
-        borderRadius: 50, // mitad del width/height
-        marginBottom: 20,
-        borderWidth: 2,
-        borderColor: '#4CAF50', // opcional para decorar el borde
+        marginRight: spacing.xs,
     },
     title: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: '#4CAF50',
-        marginBottom: 10,
-        textAlign: 'center',
+        fontFamily: fontFamily.display,
+        fontSize: 56,
+        lineHeight: 64,
+        marginTop: spacing.xs,
+    },
+    tagline: {
+        ...typography.h2,
+        marginTop: spacing.xxs,
     },
     subtitle: {
-        fontSize: 18,
-        color: '#555',
-        marginBottom: 10,
-        textAlign: 'center',
+        marginTop: spacing.xxs,
     },
-    description: {
-        fontSize: 16,
-        color: '#777',
-        marginBottom: 30,
-        textAlign: 'center',
+    actions: {
+        marginTop: spacing.xxl,
     },
-    button: {
-        backgroundColor: '#4CAF50',
-        paddingVertical: 12,
-        paddingHorizontal: 32,
-        borderRadius: 8,
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 18,
-    },
-    iconRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 20,
-    },
-    iconItem: {
-        alignItems: 'center',
-        marginHorizontal: 3, // más espacio entre iconos
+    secondaryAction: {
+        marginTop: spacing.sm,
     },
 });

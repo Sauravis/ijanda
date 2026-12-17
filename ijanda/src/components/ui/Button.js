@@ -23,6 +23,19 @@ const VARIANTS = {
         border: colors.transparent,
         text: colors.primary,
     },
+    // Variantes para colocar sobre fotografías oscurecidas.
+    light: {
+        background: colors.warmWhite,
+        backgroundPressed: colors.primarySoft,
+        border: colors.warmWhite,
+        text: colors.primary,
+    },
+    outlineLight: {
+        background: 'rgba(35, 38, 30, 0.25)',
+        backgroundPressed: 'rgba(35, 38, 30, 0.5)',
+        border: colors.warmWhite,
+        text: colors.warmWhite,
+    },
 };
 
 /**
@@ -32,7 +45,8 @@ const VARIANTS = {
  * <Button title="Crear cuenta" variant="ghost" />
  * <Button title="Guardar" loading={isSaving} icon="heart-outline" />
  *
- * @param {'primary'|'secondary'|'ghost'} variant
+ * @param {'primary'|'secondary'|'ghost'|'light'|'outlineLight'} variant
+ *        light y outlineLight son para botones sobre fotografías oscurecidas.
  * @param {boolean} loading    Muestra un indicador y bloquea pulsaciones repetidas.
  * @param {string}  icon       Nombre de icono de MaterialCommunityIcons (opcional).
  * @param {boolean} fullWidth  Ocupa todo el ancho disponible (por defecto, true).

@@ -20,9 +20,10 @@ import { colors, fontFamily, radius, spacing, touchTarget } from '../../theme';
  * @param {string} icon   Nombre de icono de MaterialCommunityIcons (opcional).
  * @param {string} error  Mensaje de error; si existe, el campo se marca en rojo.
  * @param {string} hint   Texto de ayuda bajo el campo cuando no hay error (opcional).
+ * @param {node}   trailing  Elemento al final del campo, p. ej. un botón para mostrar la contraseña (opcional).
  */
 const TextField = forwardRef(function TextField(
-    { label, icon, error, hint, containerStyle, style, onFocus, onBlur, editable = true, ...inputProps },
+    { label, icon, error, hint, trailing, containerStyle, style, onFocus, onBlur, editable = true, ...inputProps },
     ref
 ) {
     const [focused, setFocused] = useState(false);
@@ -68,6 +69,8 @@ const TextField = forwardRef(function TextField(
                     }}
                     style={[styles.input, style]}
                 />
+
+                {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
             </View>
 
             {error ? (
@@ -115,6 +118,10 @@ const styles = StyleSheet.create({
         color: colors.text,
         // En web, el borde de foco lo dibuja el propio componente.
         ...Platform.select({ web: { outlineStyle: 'none' }, default: {} }),
+    },
+    trailing: {
+        marginLeft: spacing.xxs,
+        marginRight: -spacing.xs, // el botón (44 px) llega casi al borde del campo
     },
     disabled: {
         backgroundColor: colors.surfaceAlt,
