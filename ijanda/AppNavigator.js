@@ -15,7 +15,6 @@ import FavoritesScreen from './src/screens/app/FavoritesScreen';
 import EventsScreen from './src/screens/app/EventsScreen';
 import ProfileScreen from './src/screens/app/ProfileScreen';
 import { FavoritesProvider } from './src/context/FavoriteContext';
-import { Screen } from './src/components/ui';
 import { navigationTheme, headerOptions, getTabBarOptions } from './src/theme/navigation';
 
 
@@ -54,13 +53,8 @@ function ExploreNavigator({ setIsLoggedIn }) {
     return (
         <ExploreStack.Navigator screenOptions={headerOptions}>
             <ExploreStack.Screen name="Welcome" options={{ headerShown: false }}>
-                {props => (
-                    // Welcome no tiene cabecera de navegación: se respeta la zona segura superior.
-                    // El fondo coincide con la cabecera actual de Layout hasta el rediseño de Explorar.
-                    <Screen padded={false} edges={['top']} background="#f2f2f2">
-                        <Welcome {...props} setIsLoggedIn={setIsLoggedIn} />
-                    </Screen>
-                )}
+                {/* Welcome gestiona su propia zona segura: la foto llega bajo la barra de estado. */}
+                {props => <Welcome {...props} setIsLoggedIn={setIsLoggedIn} />}
             </ExploreStack.Screen>
             <ExploreStack.Screen
                 name="PlaceListScreen"

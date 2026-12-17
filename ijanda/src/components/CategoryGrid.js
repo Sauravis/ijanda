@@ -1,104 +1,93 @@
-import React, { useEffect, useState } from 'react';
-import {
-    View,
-    Text,
-    ImageBackground,
-    StyleSheet,
-    FlatList,
-    TouchableOpacity,
-    useWindowDimensions,
-    ActivityIndicator,
-} from 'react-native';
-import { FontAwesome5 } from '@expo/vector-icons';
+import React, { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import CategoryCard from './CategoryCard';
+import { AppText, Button } from './ui';
+import { colors, radius, spacing } from '../theme';
 import { categories as getCategories } from '../services/placeService';
 
-const iconMap = {
-    Senderos: 'hiking',
-    Playas: 'umbrella-beach',
-    Monumentos: 'landmark',
-    Gastronomía: 'utensils',
-    Fiestas: 'music',
-    Alojamiento: 'hotel',
-};
+const COLUMNS = 2;
+const GAP = spacing.sm;
 
-const imageMap = {
-    Senderos: require('../../assets/category/hiking.jpg'),
-    Playas: require('../../assets/category/umbrella-beach.jpg'),
-    Monumentos: require('../../assets/category/landmark.jpg'),
-    Gastronomía: require('../../assets/category/utensils.jpg'),
-    Fiestas: require('../../assets/category/music.jpg'),
-    Alojamiento: require('../../assets/category/hotel.jpg'),
-};
-
+/**
+ * Cuadrícula de categorías en dos columnas. Carga las categorías reales de la API
+ * y muestra estados de carga, error (con reintento) y vacío.
+ *
+ * Se renderiza con Views (no FlatList) porque vive dentro del ScrollView de Explorar
+ * y solo hay unas pocas categorías.
+ */
 const CategoryGrid = ({ onSelectCategory }) => {
     const [categories, setCategories] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
+    const [width, setWidth] = useState(0);
 
-    const { width } = useWindowDimensions();
-    const CARD_MARGIN = 8;
-    const MAX_CARD_WIDTH = 180;
-    const CONTAINER_PADDING = 40;
-
-    const numColumns = Math.floor((width - CONTAINER_PADDING) / (MAX_CARD_WIDTH + CARD_MARGIN * 2)) || 1;
-    const CARD_WIDTH = (width - CONTAINER_PADDING - CARD_MARGIN * 2 * numColumns) / numColumns;
-
-    useEffect(() => {
-        const fetchCategories = async () => {
-            try {
-                const data = await getCategories();
-                const mapped = data.map((item) => ({
-                    ...item,
-                    icon: iconMap[item.name] || 'question',
-                    image: imageMap[item.name] || require('../../assets/placeholder.jpg'),
-                }));
-                setCategories(mapped);
-            } catch (err) {
-                console.error('Error cargando categorías:', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchCategories();
+    const fetchCategories = useCallback(async () => {
+        setStatus('loading');
+        try {
+            const data = await getCategories();
+            setCategories(Array.isArray(data) ? data : []);
+            setStatus('ready');
+        } catch (err) {
+            console.error('Error cargando categorías:', err);
+            setStatus('error');
+        }
     }, []);
 
-    const renderItem = ({ item }) => (
-        <TouchableOpacity
-            style={[
-                styles.card,
-                {
-                    width: CARD_WIDTH,
-                    height: CARD_WIDTH,
-                    margin: CARD_MARGIN,
-                },
-            ]}
-            onPress={() => onSelectCategory(item.name)}
-        >
-            <ImageBackground
-                source={item.image}
-                style={styles.image}
-                imageStyle={styles.imageStyle}
-            >
-                <View style={styles.overlay}>
-                    <FontAwesome5 name={item.icon} size={24} color="#fff" />
-                    <Text style={styles.text}>{item.name}</Text>
-                </View>
-            </ImageBackground>
-        </TouchableOpacity>
-    );
+    useEffect(() => {
+        fetchCategories();
+    }, [fetchCategories]);
 
-    if (loading) {
-        return <ActivityIndicator size="large" style={{ marginTop: 50 }} />;
+    const cardWidth = width > 0 ? (width - GAP * (COLUMNS - 1)) / COLUMNS : 0;
+
+    let body = null;
+    if (width === 0) {
+        body = null; // esperando a medir el ancho disponible
+    } else if (status === 'loading') {
+        body = (
+            <View style={styles.grid} aria-busy accessibilityLabel="Cargando categorías">
+                {Array.from({ length: 6 }, (_, i) => (
+                    <View key={i} style={[styles.skeleton, { width: cardWidth, height: Math.round(cardWidth * 1.2) }]} />
+                ))}
+            </View>
+        );
+    } else if (status === 'error') {
+        body = (
+            <View style={styles.message}>
+                <MaterialCommunityIcons name="alert-circle-outline" size={32} color={colors.textMuted} />
+                <AppText variant="body" color="textMuted" align="center" style={styles.messageText}>
+                    No se pudieron cargar las categorías.{'\n'}Comprueba tu conexión e inténtalo de nuevo.
+                </AppText>
+                <Button title="Reintentar" variant="secondary" icon="refresh" fullWidth={false} onPress={fetchCategories} />
+            </View>
+        );
+    } else if (categories.length === 0) {
+        body = (
+            <View style={styles.message}>
+                <MaterialCommunityIcons name="compass-outline" size={32} color={colors.textMuted} />
+                <AppText variant="body" color="textMuted" align="center" style={styles.messageText}>
+                    Todavía no hay categorías disponibles.
+                </AppText>
+            </View>
+        );
+    } else {
+        body = (
+            <View style={styles.grid}>
+                {categories.map((item) => (
+                    <CategoryCard
+                        key={String(item.id)}
+                        name={item.name}
+                        width={cardWidth}
+                        onPress={() => onSelectCategory(item.name)}
+                    />
+                ))}
+            </View>
+        );
     }
 
     return (
-        <FlatList
-            data={categories}
-            renderItem={renderItem}
-            keyExtractor={(item) => item.id.toString()}
-            numColumns={numColumns}
-            contentContainerStyle={styles.container}
-            key={numColumns}
-        />
+        <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.container}>
+            {body}
+        </View>
     );
 };
 
@@ -106,32 +95,29 @@ export default CategoryGrid;
 
 const styles = StyleSheet.create({
     container: {
-        paddingVertical: 8,
-    },
-    card: {
-        borderRadius: 12,
-        overflow: 'hidden',
-        backgroundColor: '#ccc',
-    },
-    image: {
         width: '100%',
-        height: '100%',
-        justifyContent: 'center',
     },
-    imageStyle: {
-        resizeMode: 'cover',
+    grid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        columnGap: GAP,
+        rowGap: GAP,
     },
-    overlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.4)',
-        justifyContent: 'center',
+    skeleton: {
+        borderRadius: radius.lg,
+        backgroundColor: colors.sand100,
+    },
+    message: {
         alignItems: 'center',
+        paddingVertical: spacing.xl,
+        paddingHorizontal: spacing.md,
+        borderRadius: radius.lg,
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.border,
     },
-    text: {
-        color: '#fff',
-        fontSize: 16,
-        marginTop: 8,
-        fontWeight: 'bold',
-        textAlign: 'center',
+    messageText: {
+        marginTop: spacing.xs,
+        marginBottom: spacing.md,
     },
 });
