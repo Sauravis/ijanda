@@ -64,12 +64,12 @@ export default function Welcome({ setIsLoggedIn, navigation }) {
         <Text style={styles.title}>Hola, {user?.username} 👋</Text>
 
         <View style={styles.buttonRow}>
-          <TouchableOpacity style={styles.iconButton} onPress={() => goTo('FavoritesScreen')}>
+          <TouchableOpacity style={styles.iconButton} onPress={() => goTo('FavoritesTab')}>
             <FontAwesome5 name="heart" size={28} color="#fff" />
             <Text style={styles.iconButtonText}>Favoritos</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.iconButton} onPress={() => goTo('EventsScreen')}>
+          <TouchableOpacity style={styles.iconButton} onPress={() => goTo('EventsTab')}>
             <FontAwesome5 name="calendar-alt" size={28} color="#fff" />
             <Text style={styles.iconButtonText}>Eventos</Text>
           </TouchableOpacity>
