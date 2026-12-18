@@ -4,14 +4,15 @@
 // lanzan un AuthError con un `kind` que indica qué ha fallado. La pantalla
 // traduce ese `kind` a un mensaje en español con getAuthErrorMessage().
 
-const API_URL = 'http://localhost:8000';
+import { API_URL, apiRequest } from './api';
+import { clearSession } from './session';
 
 // Si el servidor no contesta en este tiempo, se trata como error de conexión.
 const REQUEST_TIMEOUT_MS = 15000;
 
 export class AuthError extends Error {
     /**
-     * @param {'network'|'credentials'|'invalid'|'server'|'storage'} kind
+     * @param {'network'|'credentials'|'invalid'|'duplicate'|'rate'|'server'|'storage'} kind
      * @param {number} [status] Código HTTP, si lo hubo.
      */
     constructor(kind, status) {
@@ -57,7 +58,8 @@ export async function login(email, password) {
 
     if (status === 401) throw new AuthError('credentials', status);
     if (status === 400) throw new AuthError('invalid', status);
-    if (!ok || !data?.success || !data.user) throw new AuthError('server', status);
+    if (status === 429) throw new AuthError('rate', status);
+    if (!ok || !data?.success || !data.user || !data.token) throw new AuthError('server', status);
 
     return data;
 }
@@ -66,9 +68,25 @@ export async function register(username, email, password) {
     const { status, ok, data } = await postJson('/users', { username, email, password });
 
     if (status === 400 || status === 422) throw new AuthError('invalid', status);
+    if (status === 409) throw new AuthError('duplicate', status);
+    if (status === 429) throw new AuthError('rate', status);
     if (!ok || !data?.success) throw new AuthError('server', status);
 
     return data;
+}
+
+/**
+ * Cierra la sesión: la invalida en el servidor (si hay conexión) y la borra del
+ * dispositivo en cualquier caso.
+ */
+export async function logout() {
+    try {
+        await apiRequest('/logout', { method: 'POST', auth: true });
+    } catch {
+        // Sin conexión o sesión ya caducada: basta con borrarla localmente.
+    } finally {
+        await clearSession();
+    }
 }
 
 const MESSAGES = {
@@ -77,13 +95,14 @@ const MESSAGES = {
     login: {
         credentials: 'Correo o contraseña incorrectos.',
         invalid: 'Introduce tu correo electrónico y tu contraseña.',
+        rate: 'Demasiados intentos de inicio de sesión. Espera unos minutos e inténtalo de nuevo.',
         server: 'No se pudo iniciar sesión por un problema del servidor. Inténtalo de nuevo más tarde.',
     },
     register: {
         invalid: 'Revisa los datos del formulario e inténtalo de nuevo.',
-        // El servidor responde 500 tanto si el correo o el usuario ya existen como
-        // ante otros fallos, así que no se puede afirmar cuál de los dos ha sido.
-        server: 'No se pudo crear la cuenta. Es posible que el correo o el nombre de usuario ya estén registrados.',
+        duplicate: 'Ese correo o ese nombre de usuario ya están registrados.',
+        rate: 'Se han creado demasiadas cuentas desde esta conexión. Inténtalo de nuevo más tarde.',
+        server: 'No se pudo crear la cuenta por un problema del servidor. Inténtalo de nuevo más tarde.',
     },
 };
 

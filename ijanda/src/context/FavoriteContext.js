@@ -1,12 +1,13 @@
 import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { favoritePlaces, addFavorites, removeFavorite } from '../services/placeService';
+import { getSession } from '../services/session';
 
 export const FavoritesContext = createContext();
 
 export const FavoritesProvider = ({ children }) => {
+    // Los favoritos son siempre los del usuario de la sesión: la API lo obtiene del token.
     const [favoriteIds, setFavoriteIds] = useState([]);
-    const [userId, setUserId] = useState(null);
+    const [hasSession, setHasSession] = useState(false);
     const [loading, setLoading] = useState(true);
 
     // Copia sincronizada de los ids y peticiones en curso por lugar: evitan enviar
@@ -26,12 +27,10 @@ export const FavoritesProvider = ({ children }) => {
         const loadUserAndFavorites = async () => {
             try {
                 setLoading(true);
-                const userData = await AsyncStorage.getItem('user');
-                if (!userData) return;
-                const user = JSON.parse(userData);
-                setUserId(user.id);
+                if (!(await getSession())) return;
+                setHasSession(true);
 
-                const favData = await favoritePlaces(user.id);
+                const favData = await favoritePlaces();
                 updateFavoriteIds(() => favData.map(p => p.id));
             } catch (error) {
                 console.error('Error cargando favoritos:', error);
@@ -55,11 +54,11 @@ export const FavoritesProvider = ({ children }) => {
     };
 
     const addFavorite = (placeId) => {
-        if (!userId) return Promise.resolve(false);
+        if (!hasSession) return Promise.resolve(false);
         return runOnce(placeId, async () => {
-            // Ya guardado: no se envía otro POST (la tabla no impide duplicados).
+            // Ya guardado: no se envía otro POST.
             if (favoriteIdsRef.current.includes(placeId)) return true;
-            const resp = await addFavorites(userId, placeId);
+            const resp = await addFavorites(placeId);
             if (resp.success) {
                 updateFavoriteIds(prev => (prev.includes(placeId) ? prev : [...prev, placeId]));
                 return true;
@@ -69,10 +68,10 @@ export const FavoritesProvider = ({ children }) => {
     };
 
     const removeFavoriteById = (placeId) => {
-        if (!userId) return Promise.resolve(false);
+        if (!hasSession) return Promise.resolve(false);
         return runOnce(placeId, async () => {
             if (!favoriteIdsRef.current.includes(placeId)) return true;
-            const resp = await removeFavorite(userId, placeId);
+            const resp = await removeFavorite(placeId);
             if (resp.success) {
                 updateFavoriteIds(prev => prev.filter(id => id !== placeId));
                 return true;

@@ -1,136 +1,62 @@
-export async function categories() {
-    try {
-        const response = await fetch('http://localhost:8000/categories', {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        });
+// Lugares, favoritos y eventos. Las rutas de favoritos usan la sesión (token):
+// la API identifica al usuario por el token, nunca por un id enviado desde aquí.
+import { ApiError, apiRequest } from './api';
 
-        if (!response.ok) throw new Error('Error en el login');
+// Máximo de identificadores que acepta POST /places/by-ids en cada petición.
+const MAX_IDS_PER_REQUEST = 50;
 
-        return await response.json(); // datos del usuario o token
-    } catch (error) {
-        throw error;
-    }
+export function categories() {
+    return apiRequest('/categories');
 }
 
-export async function placesByCategory(name) {
-    try {
-        const response = await fetch(`http://localhost:8000/places?name=${encodeURIComponent(name)}`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (!response.ok) throw new Error('Error al obtener lugares');
-
-        return await response.json();
-    } catch (error) {
-        throw error;
-    }
+export function placesByCategory(name) {
+    return apiRequest(`/places?name=${encodeURIComponent(name)}`);
 }
 
+/** Ficha de un lugar, o null si no existe (404). */
 export async function place(id) {
     try {
-        const response = await fetch(`http://localhost:8000/place?id=${encodeURIComponent(id)}`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (!response.ok) throw new Error('Error al obtener lugares');
-
-        return await response.json();
+        return await apiRequest(`/place?id=${encodeURIComponent(id)}`);
     } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
         throw error;
     }
 }
 
-export async function favoritePlaces(id) {
-    try {
-        const response = await fetch(`http://localhost:8000/favorites?id=${encodeURIComponent(id)}`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (!response.ok) throw new Error('Error al obtener lugares');
-
-        return await response.json();
-    } catch (error) {
-        throw error;
-    }
+/** Favoritos del usuario de la sesión. */
+export function favoritePlaces() {
+    return apiRequest('/favorites', { auth: true });
 }
 
-export async function addFavorites(user_id, place_id) {
-    try {
-        const response = await fetch(`http://localhost:8000/favorites`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id, place_id }),
-        });
-
-        if (!response.ok) throw new Error('Error al obtener lugares');
-
-        return await response.json();
-    } catch (error) {
-        throw error;
-    }
+/** Guarda un lugar en favoritos. Devuelve { success, created }. */
+export function addFavorites(placeId) {
+    return apiRequest('/favorites', { method: 'POST', body: { place_id: placeId }, auth: true });
 }
 
-// Verifica si un lugar ya está en favoritos
-export async function isFavorite(user_id, place_id) {
-    try {
-        const response = await fetch(`http://localhost:8000/favorites/check?user_id=${user_id}&place_id=${place_id}`);
-        if (!response.ok) throw new Error('Error comprobando favorito');
-        return await response.json(); // { is_favorite: true/false }
-    } catch (error) {
-        throw error;
-    }
+/** Indica si un lugar está en favoritos: { is_favorite }. */
+export function isFavorite(placeId) {
+    return apiRequest(`/favorites/check?place_id=${encodeURIComponent(placeId)}`, { auth: true });
 }
 
-// Elimina un lugar de favoritos
-export async function removeFavorite(user_id, place_id) {
-    try {
-        const response = await fetch(`http://localhost:8000/favorites`, {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ user_id, place_id }),
-        });
-        if (!response.ok) throw new Error('Error eliminando favorito');
-        return await response.json(); // { success: true }
-    } catch (error) {
-        throw error;
-    }
+/** Quita un lugar de favoritos. Devuelve { success, deleted }. */
+export function removeFavorite(placeId) {
+    return apiRequest('/favorites', { method: 'DELETE', body: { place_id: placeId }, auth: true });
 }
 
+/** Lugares por id (en bloques de 50, el máximo de la API). */
 export async function placesByIds(ids) {
-    const response = await fetch('http://localhost:8000/places/by-ids', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids }),
-    });
-
-    if (!response.ok) {
-        throw new Error('Error cargando lugares');
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += MAX_IDS_PER_REQUEST) {
+        chunks.push(ids.slice(i, i + MAX_IDS_PER_REQUEST));
     }
-
-    return await response.json();
+    const lists = await Promise.all(
+        chunks.map((chunk) => apiRequest('/places/by-ids', { method: 'POST', body: { ids: chunk } }))
+    );
+    return lists.flat();
 }
 
-export async function eventPlaces(date) {
-    try {
-        const url = date
-            ? `http://localhost:8000/events?date=${encodeURIComponent(date)}`
-            : 'http://localhost:8000/events';
-
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (!response.ok) throw new Error('Error al obtener eventos');
-
-        return await response.json();
-    } catch (error) {
-        throw error;
-    }
+export function eventPlaces(date) {
+    return apiRequest(date ? `/events?date=${encodeURIComponent(date)}` : '/events');
 }
 
 

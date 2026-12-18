@@ -1,246 +1,295 @@
 <?php
 
-use Slim\App;
+declare(strict_types=1);
+
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\App;
+use Slim\Routing\RouteCollectorProxy;
+
+// Límites de abuso (configurables en .env).
+const LOGIN_WINDOW_SECONDS = 900;        // 15 minutos
+const REGISTER_WINDOW_SECONDS = 3600;    // 1 hora
+const MAX_IDS_PER_REQUEST = 50;          // POST /places/by-ids
+
+// Reglas del registro (alineadas con la tabla users y con bcrypt).
+const USERNAME_MIN = 3;
+const USERNAME_MAX = 50;
+const EMAIL_MAX = 255;
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX_BYTES = 72;           // bcrypt ignora lo que pase de 72 bytes
 
 return function (App $app) {
-    // Middleware para CORS
-    $app->add(function ($request, $handler) {
-        $response = $handler->handle($request);
-        return $response
-            ->withHeader('Access-Control-Allow-Origin', '*') // Puedes cambiar * por tu dominio en producción
-            ->withHeader('Access-Control-Allow-Headers', 'X-Requested-With, Content-Type, Accept, Origin, Authorization')
-            ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    $container = $app->getContainer();
+
+    $app->get('/', function (Request $request, Response $response) {
+        return json_response($response, ['status' => 'ok']);
     });
 
-    // Responder correctamente a OPTIONS (preflight)
-    $app->options('/{routes:.+}', function ($request, $response, $args) {
-        return $response;
-    });
-
-    $app->get('/', function (Request $request, Response $response, $args) {
-        $response->getBody()->write('Hello, server up');
-        return $response;
-    });
-
-    $app->post('/login', function (Request $request, Response $response, $args) {
+    // -----------------------------------------------------------------------
+    // Inicio de sesión: devuelve un token de sesión (ver src/auth.php).
+    // El mismo error para correo inexistente y contraseña incorrecta.
+    // -----------------------------------------------------------------------
+    $app->post('/login', function (Request $request, Response $response) {
         $db = $this->get('db');
+        $data = json_body($request);
+        $email = mb_strtolower(trim(require_string($data, 'email', 1024)));
+        $password = require_string($data, 'password', 4096);
 
-        // Obtener datos JSON enviados
-        $data = json_decode($request->getBody()->getContents(), true);
-        $email = $data['email'] ?? '';
-        $password = $data['password'] ?? '';
-
-        if (!$email || !$password) {
-            $response->getBody()->write(json_encode(['error' => 'Email y contraseña son requeridos']));
-            return $response->withStatus(400)->withHeader('Content-Type', 'application/json');
+        $ip = client_ip($request);
+        $maxPerEmail = app_env_int('LOGIN_MAX_FAILURES_PER_EMAIL', 5);
+        $maxPerIp = app_env_int('LOGIN_MAX_FAILURES_PER_IP', 20);
+        if (count_attempts($db, 'login_email', $email, LOGIN_WINDOW_SECONDS) >= $maxPerEmail
+            || count_attempts($db, 'login_ip', $ip, LOGIN_WINDOW_SECONDS) >= $maxPerIp) {
+            throw too_many_attempts(LOGIN_WINDOW_SECONDS);
         }
 
-        // Preparar consulta segura para evitar inyección SQL
-        $stmt = $db->prepare("SELECT * FROM users WHERE email = :email LIMIT 1");
-        $stmt->bindParam(':email', $email);
-        $stmt->execute();
-
+        $stmt = $db->prepare('SELECT id, username, email, password, registration_date
+                              FROM users WHERE email = :email LIMIT 1');
+        $stmt->execute(['email' => $email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$user) {
-            $response->getBody()->write(json_encode(['error' => 'Usuario no encontrado']));
-            return $response->withStatus(401)->withHeader('Content-Type', 'application/json');
+        // Si el usuario no existe se verifica igualmente un hash ficticio: así la
+        // respuesta tarda lo mismo y no revela qué correos están registrados.
+        $valid = password_verify($password, $user ? $user['password'] : DUMMY_PASSWORD_HASH);
+        if (!$user || !$valid) {
+            record_attempt($db, 'login_email', $email);
+            record_attempt($db, 'login_ip', $ip);
+            throw new ApiError(401, 'Correo o contraseña incorrectos');
         }
 
-        // Verificar contraseña con password_verify
-        if (!password_verify($password, $user['password'])) {
-            $response->getBody()->write(json_encode(['error' => 'Contraseña incorrecta']));
-            return $response->withStatus(401)->withHeader('Content-Type', 'application/json');
-        }
+        clear_attempts($db, 'login_email', $email);
+        $session = create_session($db, (int) $user['id']);
 
-        // Login exitoso: devolver datos básicos sin contraseña
-        unset($user['password']); // no enviar la contraseña
-
-        $response->getBody()->write(json_encode(['success' => true, 'user' => $user]));
-        return $response->withHeader('Content-Type', 'application/json');
-    });
-
-    $app->post('/users', function (Request $request, Response $response, $args) {
-        $db = $this->get('db');
-        $data = $request->getParsedBody();
-
-        $stmt = $db->prepare("INSERT INTO users (username, email, password, registration_date) VALUES (:username, :email, :password, :registration_date)");
-        $stmt->execute([
-            'username' => $data['username'],
-            'email' => $data['email'],
-            'password' => password_hash($data['password'], PASSWORD_DEFAULT),
-            'registration_date' => date('Y-m-d H:i:s'),
+        return json_response($response, [
+            'success' => true,
+            'token' => $session['token'],
+            'expires_at' => $session['expires_at'],
+            'user' => [
+                'id' => (int) $user['id'],
+                'username' => $user['username'],
+                'email' => $user['email'],
+                'registration_date' => $user['registration_date'],
+            ],
         ]);
-
-        $response->getBody()->write(json_encode(['success' => true]));
-        return $response->withHeader('Content-Type', 'application/json');
     });
 
-    $app->get('/categories', function (Request $request, Response $response, $args) {
+    // -----------------------------------------------------------------------
+    // Registro: validación completa en el servidor; 400 datos no válidos,
+    // 409 correo o usuario ya registrados, 429 demasiados registros desde la IP.
+    // -----------------------------------------------------------------------
+    $app->post('/users', function (Request $request, Response $response) {
         $db = $this->get('db');
-        $stmt = $db->query("SELECT * FROM categories");
-        $categories = $stmt->fetchAll();
+        $data = json_body($request);
 
-        $response->getBody()->write(json_encode($categories));
-        return $response->withHeader('Content-Type', 'application/json');
-    });
+        $fields = [];
+        $username = $data['username'] ?? null;
+        $email = $data['email'] ?? null;
+        $password = $data['password'] ?? null;
 
-    $app->get('/places', function (Request $request, Response $response, $args) {
-        $db = $this->get('db');
-        $params = $request->getQueryParams();
-
-        if (!isset($params['name'])) {
-            $response->getBody()->write(json_encode(['error' => 'name is required']));
-            return $response->withStatus(400)->withHeader('Content-Type', 'application/json');
-        }
-
-        $name = strtolower($params['name']);
-
-        // Convertimos ambos lados a minúsculas para comparación
-        $stmt = $db->prepare("SELECT id FROM categories WHERE LOWER(name) = :name");
-        $stmt->bindParam(':name', $name, PDO::PARAM_STR);
-        $stmt->execute();
-        $category = $stmt->fetch();
-
-        if (!$category) {
-            $response->getBody()->write(json_encode(['error' => 'Category not found']));
-            return $response->withStatus(404)->withHeader('Content-Type', 'application/json');
-        }
-
-        $category_id = $category['id'];
-
-        $stmt = $db->prepare("SELECT * FROM places WHERE category_id = :category_id");
-        $stmt->bindParam(':category_id', $category_id, PDO::PARAM_INT);
-        $stmt->execute();
-        $places = $stmt->fetchAll();
-
-        $response->getBody()->write(json_encode($places));
-        return $response->withHeader('Content-Type', 'application/json');
-    });
-
-    $app->post('/places/by-ids', function (Request $request, Response $response, $args) {
-        $db = $this->get('db');
-        $data = $request->getParsedBody();
-
-        if (!isset($data['ids']) || !is_array($data['ids']) || count($data['ids']) === 0) {
-            $response->getBody()->write(json_encode(['error' => 'Array de IDs requerido']));
-            return $response->withStatus(400)->withHeader('Content-Type', 'application/json');
-        }
-
-        $ids = $data['ids'];
-
-        // Sanitizar IDs para consulta segura
-        $placeholders = implode(',', array_fill(0, count($ids), '?'));
-
-        $stmt = $db->prepare("
-                        SELECT places.*, categories.name AS category_name
-                        FROM places
-                        JOIN categories ON places.category_id = categories.id
-                        WHERE places.id IN ($placeholders)
-                    ");
-
-        $stmt->execute($ids);
-
-        $places = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        $response->getBody()->write(json_encode($places));
-        return $response->withHeader('Content-Type', 'application/json');
-    });
-
-    $app->get('/place', function (Request $request, Response $response, $args) {
-        $db = $this->get('db');
-        $params = $request->getQueryParams();
-
-        if (isset($params['id'])) {
-            $stmt = $db->prepare("
-            SELECT p.*, c.name AS category_name
-            FROM places p
-            LEFT JOIN categories c ON p.category_id = c.id
-            WHERE p.id = :id
-        ");
-            $stmt->bindParam(':id', $params['id']);
-            $stmt->execute();
-            $place = $stmt->fetch();
-
-            $response->getBody()->write(json_encode($place ?: []));
+        if (!is_string($username) || trim($username) === '') {
+            $fields['username'] = 'El nombre de usuario es obligatorio';
         } else {
-            $response->getBody()->write(json_encode([]));
+            $username = trim($username);
+            if (!mb_check_encoding($username, 'UTF-8') || preg_match('/\p{C}/u', $username) === 1) {
+                $fields['username'] = 'El nombre de usuario contiene caracteres no válidos';
+            } elseif (mb_strlen($username) < USERNAME_MIN || mb_strlen($username) > USERNAME_MAX) {
+                $fields['username'] = 'El nombre de usuario debe tener entre ' . USERNAME_MIN . ' y ' . USERNAME_MAX . ' caracteres';
+            }
         }
 
-        return $response->withHeader('Content-Type', 'application/json');
-    });
-
-    $app->get('/favorites', function (Request $request, Response $response, $args) {
-        $db = $this->get('db');
-        $params = $request->getQueryParams();
-
-        if (!isset($params['id'])) {
-            $response->getBody()->write(json_encode(['error' => 'User ID is required']));
-            return $response->withStatus(400)->withHeader('Content-Type', 'application/json');
+        if (!is_string($email) || trim($email) === '') {
+            $fields['email'] = 'El correo es obligatorio';
+        } else {
+            $email = mb_strtolower(trim($email));
+            if (strlen($email) > EMAIL_MAX || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                $fields['email'] = 'El correo no es válido';
+            }
         }
 
-        $userId = $params['id'];
+        if (!is_string($password) || $password === '') {
+            $fields['password'] = 'La contraseña es obligatoria';
+        } elseif (!mb_check_encoding($password, 'UTF-8') || mb_strlen($password) < PASSWORD_MIN) {
+            $fields['password'] = 'La contraseña debe tener al menos ' . PASSWORD_MIN . ' caracteres';
+        } elseif (strlen($password) > PASSWORD_MAX_BYTES) {
+            $fields['password'] = 'La contraseña no puede ocupar más de ' . PASSWORD_MAX_BYTES . ' bytes';
+        }
 
-        $stmt = $db->prepare("SELECT places.* FROM places
-                          INNER JOIN favorites ON places.id = favorites.place_id
-                          WHERE favorites.user_id = :user_id");
+        if ($fields) {
+            throw new ApiError(400, 'Datos de registro no válidos', ['fields' => $fields]);
+        }
 
-        $stmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
-        $stmt->execute();
-        $favorites = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $ip = client_ip($request);
+        if (count_attempts($db, 'register_ip', $ip, REGISTER_WINDOW_SECONDS) >= app_env_int('REGISTER_MAX_PER_IP', 5)) {
+            throw too_many_attempts(REGISTER_WINDOW_SECONDS);
+        }
+        record_attempt($db, 'register_ip', $ip);
 
-        $response->getBody()->write(json_encode($favorites));
-        return $response->withHeader('Content-Type', 'application/json');
+        $duplicate = new ApiError(409, 'El correo o el nombre de usuario ya están registrados');
+        $stmt = $db->prepare('SELECT 1 FROM users WHERE email = :email OR username = :username LIMIT 1');
+        $stmt->execute(['email' => $email, 'username' => $username]);
+        if ($stmt->fetchColumn()) {
+            throw $duplicate;
+        }
+
+        try {
+            $db->prepare('INSERT INTO users (username, email, password, registration_date)
+                          VALUES (:username, :email, :password, NOW())')
+                ->execute([
+                    'username' => $username,
+                    'email' => $email,
+                    'password' => password_hash($password, PASSWORD_DEFAULT),
+                ]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {   // registro simultáneo con los mismos datos
+                throw $duplicate;
+            }
+            throw $e;
+        }
+
+        return json_response($response, ['success' => true], 201);
     });
 
-    $app->post('/favorites', function (Request $request, Response $response, $args) {
+    // -----------------------------------------------------------------------
+    // Sesión actual y cierre de sesión (requieren token).
+    // -----------------------------------------------------------------------
+    $app->group('', function (RouteCollectorProxy $group) {
+        $group->get('/me', function (Request $request, Response $response) {
+            return json_response($response, ['user' => $request->getAttribute('user')]);
+        });
+
+        $group->post('/logout', function (Request $request, Response $response) {
+            $this->get('db')
+                ->prepare('UPDATE user_sessions SET revoked_at = UTC_TIMESTAMP() WHERE id = :id')
+                ->execute(['id' => $request->getAttribute('session_id')]);
+            return json_response($response, ['success' => true]);
+        });
+
+        // -------------------------------------------------------------------
+        // Favoritos: siempre del usuario del token. Cualquier user_id o id que
+        // envíe el cliente se ignora.
+        // -------------------------------------------------------------------
+        $group->get('/favorites', function (Request $request, Response $response) {
+            $stmt = $this->get('db')->prepare('SELECT places.* FROM places
+                                               INNER JOIN favorites ON places.id = favorites.place_id
+                                               WHERE favorites.user_id = :user_id
+                                               ORDER BY favorites.favorite_id');
+            $stmt->execute(['user_id' => $request->getAttribute('user')['id']]);
+            return json_response($response, $stmt->fetchAll(PDO::FETCH_ASSOC));
+        });
+
+        $group->post('/favorites', function (Request $request, Response $response) {
+            $db = $this->get('db');
+            $userId = $request->getAttribute('user')['id'];
+            $placeId = require_positive_int(json_body($request)['place_id'] ?? null, 'place_id');
+
+            $exists = $db->prepare('SELECT 1 FROM places WHERE id = :id');
+            $exists->execute(['id' => $placeId]);
+            if (!$exists->fetchColumn()) {
+                throw new ApiError(404, 'Lugar no encontrado');
+            }
+
+            try {
+                $insert = $db->prepare('INSERT INTO favorites (user_id, place_id)
+                                        SELECT :user_id, :place_id FROM DUAL
+                                        WHERE NOT EXISTS (SELECT 1 FROM favorites
+                                                          WHERE user_id = :user_id_check AND place_id = :place_id_check)');
+                $insert->execute([
+                    'user_id' => $userId, 'place_id' => $placeId,
+                    'user_id_check' => $userId, 'place_id_check' => $placeId,
+                ]);
+                $created = $insert->rowCount() > 0;
+            } catch (PDOException $e) {
+                if ($e->getCode() !== '23000') {   // 23000: ya guardado en una petición simultánea
+                    throw $e;
+                }
+                $created = false;
+            }
+
+            return json_response($response, ['success' => true, 'created' => $created], $created ? 201 : 200);
+        });
+
+        $group->get('/favorites/check', function (Request $request, Response $response) {
+            $placeId = require_positive_int($request->getQueryParams()['place_id'] ?? null, 'place_id');
+            $stmt = $this->get('db')->prepare('SELECT COUNT(*) FROM favorites
+                                               WHERE user_id = :user_id AND place_id = :place_id');
+            $stmt->execute(['user_id' => $request->getAttribute('user')['id'], 'place_id' => $placeId]);
+            return json_response($response, ['is_favorite' => (int) $stmt->fetchColumn() > 0]);
+        });
+
+        $group->delete('/favorites', function (Request $request, Response $response) {
+            // place_id en el cuerpo JSON (como envía la app) o en la URL.
+            $body = $request->getParsedBody();
+            $raw = is_array($body) && array_key_exists('place_id', $body)
+                ? $body['place_id']
+                : ($request->getQueryParams()['place_id'] ?? null);
+            $placeId = require_positive_int($raw, 'place_id');
+
+            $stmt = $this->get('db')->prepare('DELETE FROM favorites WHERE user_id = :user_id AND place_id = :place_id');
+            $stmt->execute(['user_id' => $request->getAttribute('user')['id'], 'place_id' => $placeId]);
+            return json_response($response, ['success' => true, 'deleted' => $stmt->rowCount() > 0]);
+        });
+    })->add(require_auth($container));
+
+    // -----------------------------------------------------------------------
+    // Datos públicos (sin sesión).
+    // -----------------------------------------------------------------------
+    $app->get('/categories', function (Request $request, Response $response) {
+        $stmt = $this->get('db')->query('SELECT * FROM categories');
+        return json_response($response, $stmt->fetchAll(PDO::FETCH_ASSOC));
+    });
+
+    $app->get('/places', function (Request $request, Response $response) {
         $db = $this->get('db');
-        $data = $request->getParsedBody();
+        $name = $request->getQueryParams()['name'] ?? null;
+        if (!is_string($name) || trim($name) === '' || mb_strlen($name) > 100 || !mb_check_encoding($name, 'UTF-8')) {
+            throw new ApiError(400, "El parámetro 'name' (nombre de la categoría) es obligatorio");
+        }
 
-        $stmt = $db->prepare("INSERT INTO favorites (user_id, place_id) VALUES (:user_id, :place_id)");
-        $stmt->execute([
-            'user_id' => $data['user_id'],
-            'place_id' => $data['place_id'],
-        ]);
+        $stmt = $db->prepare('SELECT id FROM categories WHERE LOWER(name) = :name');
+        $stmt->execute(['name' => mb_strtolower($name)]);
+        $categoryId = $stmt->fetchColumn();
+        if ($categoryId === false) {
+            throw new ApiError(404, 'Categoría no encontrada');
+        }
 
-        $response->getBody()->write(json_encode(['success' => true]));
-        return $response->withHeader('Content-Type', 'application/json');
+        $stmt = $db->prepare('SELECT * FROM places WHERE category_id = :category_id');
+        $stmt->execute(['category_id' => $categoryId]);
+        return json_response($response, $stmt->fetchAll(PDO::FETCH_ASSOC));
     });
 
-    // Comprobar si un lugar es favorito
-    $app->get('/favorites/check', function (Request $request, Response $response) {
-        $params = $request->getQueryParams();
-        $db = $this->get('db');
+    $app->post('/places/by-ids', function (Request $request, Response $response) {
+        $ids = json_body($request)['ids'] ?? null;
+        if (!is_array($ids) || $ids === [] || !array_is_list($ids)) {
+            throw new ApiError(400, "El campo 'ids' debe ser una lista de identificadores");
+        }
+        if (count($ids) > MAX_IDS_PER_REQUEST) {
+            throw new ApiError(400, 'Se admiten como máximo ' . MAX_IDS_PER_REQUEST . ' identificadores por petición');
+        }
+        $ids = array_values(array_unique(array_map(static fn ($id) => require_positive_int($id, 'ids'), $ids)));
 
-        $stmt = $db->prepare("SELECT COUNT(*) as total FROM favorites WHERE user_id = :user_id AND place_id = :place_id");
-        $stmt->execute([
-            'user_id' => $params['user_id'],
-            'place_id' => $params['place_id'],
-        ]);
-        $result = $stmt->fetch();
-
-        $isFavorite = $result && $result['total'] > 0;
-        $response->getBody()->write(json_encode(['is_favorite' => $isFavorite]));
-        return $response->withHeader('Content-Type', 'application/json');
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $this->get('db')->prepare("SELECT places.*, categories.name AS category_name
+                                           FROM places
+                                           JOIN categories ON places.category_id = categories.id
+                                           WHERE places.id IN ($placeholders)");
+        $stmt->execute($ids);
+        return json_response($response, $stmt->fetchAll(PDO::FETCH_ASSOC));
     });
 
-    // Eliminar favorito
-    $app->delete('/favorites', function (Request $request, Response $response) {
-        $data = $request->getParsedBody();
-        $db = $this->get('db');
-
-        $stmt = $db->prepare("DELETE FROM favorites WHERE user_id = :user_id AND place_id = :place_id");
-        $stmt->execute([
-            'user_id' => $data['user_id'],
-            'place_id' => $data['place_id'],
-        ]);
-
-        $response->getBody()->write(json_encode(['success' => true]));
-        return $response->withHeader('Content-Type', 'application/json');
+    $app->get('/place', function (Request $request, Response $response) {
+        $id = require_positive_int($request->getQueryParams()['id'] ?? null, 'id');
+        $stmt = $this->get('db')->prepare('SELECT p.*, c.name AS category_name
+                                           FROM places p
+                                           LEFT JOIN categories c ON p.category_id = c.id
+                                           WHERE p.id = :id');
+        $stmt->execute(['id' => $id]);
+        $place = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$place) {
+            throw new ApiError(404, 'Lugar no encontrado');
+        }
+        return json_response($response, $place);
     });
-
 
     // Agenda de eventos (modelo de la migración 003).
     //

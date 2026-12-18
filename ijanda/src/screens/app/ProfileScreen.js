@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { logout } from '../../services/authService';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppText, Button, ConfirmDialog, PhotoScrim, Screen } from '../../components/ui';
 import { useFavorites } from '../../context/FavoriteContext';
@@ -62,12 +63,12 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
             .finally(() => setLoading(false));
     }, []);
 
-    // Mismo cierre de sesión de siempre: borra la sesión guardada y vuelve al flujo de acceso.
+    // Cierra la sesión en el servidor y la borra del dispositivo; vuelve al flujo de acceso.
     const handleLogout = async () => {
         setLoggingOut(true);
         setLogoutError(null);
         try {
-            await AsyncStorage.removeItem('user');
+            await logout();
             setIsLoggedIn(false);
         } catch (e) {
             console.error('Error al cerrar sesión:', e);

@@ -9,7 +9,6 @@ import {
     View,
     useWindowDimensions,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useIsFocused } from '@react-navigation/native';
@@ -19,12 +18,13 @@ import { colors, fontFamily, radius, spacing, touchTarget } from '../theme';
 import { HERO_IMAGE } from '../constants/categories';
 import { coverWithFocalPoint } from '../utils/imageLayout';
 import { login, register, getAuthErrorMessage, AuthError } from '../services/authService';
+import { saveSession } from '../services/session';
 
 // Límites alineados con la tabla users (username VARCHAR(50), email VARCHAR(255)).
 const USERNAME_MIN = 3;
 const USERNAME_MAX = 50;
 const EMAIL_MAX = 255;
-const PASSWORD_MIN = 6;
+const PASSWORD_MIN = 8; // el mismo mínimo que exige la API
 // bcrypt (PASSWORD_DEFAULT en PHP) solo tiene en cuenta los primeros 72 bytes
 // en UTF-8: una letra con tilde o la ñ ocupan 2 bytes y un emoji, 4.
 const PASSWORD_MAX_BYTES = 72;
@@ -53,6 +53,7 @@ const COPY = {
 };
 
 const REGISTER_SUCCESS = 'Cuenta creada correctamente. Ya puedes iniciar sesión.';
+const SESSION_EXPIRED = 'Tu sesión ha caducado o se ha cerrado. Vuelve a iniciar sesión.';
 
 // Longitud en bytes UTF-8, sin depender de TextEncoder (no está en todos los motores).
 function utf8ByteLength(text) {
@@ -114,6 +115,14 @@ export default function AuthScreen({ navigation, route, setIsLoggedIn }) {
         if (requested === 'login' || requested === 'register') switchMode(requested);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [route?.params?.mode]);
+
+    // Al llegar aquí porque la sesión caducó, se explica el motivo.
+    useEffect(() => {
+        if (route?.params?.sessionExpired) {
+            setMessage(SESSION_EXPIRED);
+            setMessageType('error');
+        }
+    }, [route?.params?.sessionExpired]);
 
     // Cambia entre iniciar sesión y crear cuenta. Se conserva el correo (y el usuario);
     // la contraseña, los errores y los mensajes se limpian.
@@ -193,10 +202,10 @@ export default function AuthScreen({ navigation, route, setIsLoggedIn }) {
         try {
             if (isLogin) {
                 const userData = await login(email.trim(), password);
-                // Primero se guarda la sesión y después se entra en la app: así las
-                // pantallas que leen 'user' al montarse ya lo encuentran guardado.
+                // Primero se guarda la sesión (usuario y token) y después se entra en la
+                // app: así las pantallas que la leen al montarse ya la encuentran.
                 try {
-                    await AsyncStorage.setItem('user', JSON.stringify(userData.user));
+                    await saveSession(userData);
                 } catch {
                     throw new AuthError('storage');
                 }
@@ -381,7 +390,7 @@ export default function AuthScreen({ navigation, route, setIsLoggedIn }) {
                 label="Contraseña"
                 icon="lock-outline"
                 placeholder={isLogin ? 'Tu contraseña' : 'Crea una contraseña'}
-                hint={isLogin ? undefined : 'Usa al menos 6 caracteres.'}
+                hint={isLogin ? undefined : `Usa al menos ${PASSWORD_MIN} caracteres.`}
                 value={password}
                 onChangeText={updateField(setPassword, 'password')}
                 error={errors.password}

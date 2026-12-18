@@ -4,7 +4,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import Home from './src/screens/Home';
 import AuthScreen from './src/screens/AuthScreen';
@@ -19,6 +18,8 @@ import ProfileScreen from './src/screens/app/ProfileScreen';
 import PhotoCreditsScreen from './src/screens/app/PhotoCreditsScreen';
 import { FavoritesProvider } from './src/context/FavoriteContext';
 import { navigationTheme, headerOptions, getTabBarOptions } from './src/theme/navigation';
+import { clearSession, getSession, onSessionExpired } from './src/services/session';
+import { apiRequest } from './src/services/api';
 
 
 const Stack = createNativeStackNavigator();
@@ -31,9 +32,13 @@ const Tab = createBottomTabNavigator();
 // Flujo sin sesión: portada → iniciar sesión / crear cuenta, o créditos de las fotografías.
 // Las dos pantallas dibujan su propia cabecera sobre la foto (y su botón de volver).
 // ---------------------------------------------------------------------------
-function AuthStack({ setIsLoggedIn }) {
+function AuthStack({ setIsLoggedIn, sessionExpired }) {
+    // Si la sesión acaba de caducar, se abre directamente «Iniciar sesión» con un aviso.
     return (
-        <Stack.Navigator screenOptions={{ ...headerOptions, headerShown: false }}>
+        <Stack.Navigator
+            initialRouteName={sessionExpired ? 'Auth' : 'Home'}
+            screenOptions={{ ...headerOptions, headerShown: false }}
+        >
             <Stack.Screen
                 name="Home"
                 component={Home}
@@ -43,6 +48,7 @@ function AuthStack({ setIsLoggedIn }) {
                 name="Auth"
                 // El título (pestaña del navegador) lo actualiza AuthScreen según el modo.
                 options={{ title: 'Iniciar sesión' }}
+                initialParams={sessionExpired ? { mode: 'login', sessionExpired: true } : undefined}
             >
                 {props => <AuthScreen {...props} setIsLoggedIn={setIsLoggedIn} />}
             </Stack.Screen>
@@ -179,22 +185,44 @@ function MainTabs({ setIsLoggedIn }) {
 }
 
 // ---------------------------------------------------------------------------
-// Raíz: la sesión guardada decide qué flujo se muestra (sin cambios)
+// Raíz: la sesión guardada (usuario + token vigente) decide qué flujo se muestra
 // ---------------------------------------------------------------------------
 export default function AppNavigator() {
     const [isLoggedIn, setIsLoggedIn] = useState(null);
+    const [sessionExpired, setSessionExpired] = useState(false);
 
     useEffect(() => {
-        AsyncStorage.getItem('user')
-            .then(user => {
-                setIsLoggedIn(!!user);
+        getSession()
+            .then(async session => {
+                if (!session) {
+                    // Sin token o caducada (incluidas las sesiones guardadas antes de
+                    // que la API usara tokens): se borra y se pide iniciar sesión.
+                    await clearSession().catch(() => {});
+                    setIsLoggedIn(false);
+                    return;
+                }
+                setIsLoggedIn(true);
+                // Comprueba la sesión con el servidor. Si responde 401, api.js la
+                // borra y avisa (ver onSessionExpired); sin conexión, se mantiene.
+                apiRequest('/me', { auth: true }).catch(() => {});
             })
             .catch(() => {
                 // Si no se puede leer el almacenamiento, se muestra el inicio en vez
-                // de dejar la app en blanco; la sesión guardada no se borra.
+                // de dejar la app en blanco.
                 setIsLoggedIn(false);
             });
     }, []);
+
+    // Sesión caducada, cerrada en otro sitio o rechazada por la API (401).
+    useEffect(() => onSessionExpired(() => {
+        setSessionExpired(true);
+        setIsLoggedIn(false);
+    }), []);
+
+    const handleSetIsLoggedIn = (value) => {
+        if (value) setSessionExpired(false);
+        setIsLoggedIn(value);
+    };
 
     if (isLoggedIn === null) return null;
 
@@ -202,10 +230,10 @@ export default function AppNavigator() {
         <NavigationContainer theme={navigationTheme}>
             {isLoggedIn ? (
                 <FavoritesProvider>
-                    <MainTabs setIsLoggedIn={setIsLoggedIn} />
+                    <MainTabs setIsLoggedIn={handleSetIsLoggedIn} />
                 </FavoritesProvider>
             ) : (
-                <AuthStack setIsLoggedIn={setIsLoggedIn} />
+                <AuthStack setIsLoggedIn={handleSetIsLoggedIn} sessionExpired={sessionExpired} />
             )}
         </NavigationContainer>
     );

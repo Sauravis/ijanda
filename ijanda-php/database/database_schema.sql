@@ -41,13 +41,46 @@ CREATE TABLE places (
 );
 
 -- Table favorites
+-- Un lugar solo puede estar una vez en los favoritos de cada usuario
+-- (ver database/migrations/009_auth_sessions_security.up.sql).
 CREATE TABLE favorites (
     favorite_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT,
-    place_id INT,
+    user_id INT NOT NULL,
+    place_id INT NOT NULL,
+    UNIQUE KEY uq_favorites_user_place (user_id, place_id),
+    KEY user_id (user_id),
     FOREIGN KEY (user_id) REFERENCES users (id),
     FOREIGN KEY (place_id) REFERENCES places (id)
 );
+
+-- Table user_sessions
+-- Sesiones iniciadas (login con token). Solo se guarda el SHA-256 del token.
+-- Fechas en UTC. Ver database/migrations/009_auth_sessions_security.up.sql.
+CREATE TABLE user_sessions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    created_at DATETIME NOT NULL,
+    expires_at DATETIME NOT NULL,
+    last_used_at DATETIME NULL,
+    revoked_at DATETIME NULL,
+    UNIQUE KEY uq_user_sessions_token (token_hash),
+    KEY idx_user_sessions_user (user_id),
+    KEY idx_user_sessions_expires (expires_at),
+    CONSTRAINT fk_user_sessions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+-- Table auth_attempts
+-- Intentos de login y registros recientes para limitar el abuso. Guarda el
+-- SHA-256 del correo o de la IP, no el dato en claro. Fechas en UTC.
+CREATE TABLE auth_attempts (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    action VARCHAR(20) NOT NULL,
+    subject_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    attempted_at DATETIME NOT NULL,
+    KEY idx_auth_attempts_lookup (action, subject_hash, attempted_at),
+    KEY idx_auth_attempts_time (attempted_at)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- Table events
 -- Modelo de agenda (ver database/migrations/003_events_model.up.sql).
