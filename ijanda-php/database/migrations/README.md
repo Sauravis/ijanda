@@ -10,6 +10,7 @@ Cambios de estructura y de datos de la base de datos `ijanda` (MySQL 8.0.16 o su
 | 002 | `002_place_coordinates_data.sql` | — | Guarda las coordenadas verificadas de seis lugares (id 5, 6, 8, 9, 10 y 11). Solo escribe si `latitude IS NULL`. Datos © OpenStreetMap contributors (ODbL). |
 | 003 | `003_events_model.up.sql` | `003_events_model.down.sql` | Nuevo modelo de `events`: `date` pasa a `start_date` y se añaden fecha de fin, horarios, ubicación en texto, precio, enlace, estado, fuente y serie. La ubicación es opcional. |
 | 004 | `004_remove_demo_events.up.sql` | `004_remove_demo_events.down.sql` | Retira los tres eventos ficticios de demostración (id 1, 2 y 3). La bajada los vuelve a insertar con sus valores originales. |
+| 005 | `005_events_navidad_2026.up.sql` | `005_events_navidad_2026.down.sql` | Inserta 12 eventos reales de Navidad 2026-2027 de Barbate y Vejer de la Frontera (18/12/2026 – 03/01/2027), cada uno con la URL oficial donde se comprobó en `source`. Es idempotente. La bajada borra solo esas filas, y solo si no se han editado. |
 
 La 002 no tiene bajada: para deshacerla, restaura la copia de seguridad de `places`, o pon a `NULL` las cuatro columnas geográficas de esos seis lugares.
 
@@ -25,6 +26,7 @@ mysql --default-character-set=utf8mb4 -u <usuario> -p < ../database_schema.sql
 
 - **No apliques 001, 003 ni 004.** No hacen falta, y 001 y 003 fallarían porque esas columnas ya existen.
 - **002 (opcional):** el esquema no incluye las coordenadas. Para que los seis lugares verificados aparezcan en el mapa, ejecuta después `002_place_coordinates_data.sql`.
+- **005 (opcional):** el esquema no incluye eventos. Para cargar los eventos reales de Navidad 2026-2027, ejecuta después `005_events_navidad_2026.up.sql`. Pasadas sus fechas, la app los muestra en «Eventos anteriores».
 
 ## Base de datos existente
 
@@ -36,6 +38,7 @@ mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 001_add_place_coo
 mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 002_place_coordinates_data.sql
 mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 003_events_model.up.sql
 mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 004_remove_demo_events.up.sql
+mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 005_events_navidad_2026.up.sql
 ```
 
 Cómo saber cuáles faltan:
@@ -46,13 +49,14 @@ Cómo saber cuáles faltan:
 | los lugares 5, 6, 8, 9, 10 y 11 tienen coordenadas | 002 |
 | `events` tiene `start_date` (y no `date`) | 003 |
 | `events` ya no tiene los eventos ficticios de id 1, 2 y 3 | 004 |
+| `events` tiene filas con `source` en `barbate.es` o `turismovejer.es` («Poblado Navideño», «Tertulia flamenca»…) | 005 |
 
-Para revertir, ejecuta las bajadas en orden inverso: 004, luego 003, luego 001.
+Para revertir, ejecuta las bajadas en orden inverso: 005, luego 004, luego 003, luego 001.
 
 ## Normas
 
 - **Copia de seguridad antes de cada migración.** En MySQL, `ALTER TABLE` confirma la transacción de forma implícita y no se puede deshacer con `ROLLBACK`.
 - **Cliente en `utf8mb4`** (`--default-character-set=utf8mb4`). Los datos llevan tildes y las migraciones de datos comparan textos en binario.
 - **Las migraciones de datos comprueban lo que tocan.** No dependen solo del `id`: comprueban también nombre, fecha u otros valores, y no sobrescriben datos que hayan cambiado.
-- **Sin datos inventados.** Los eventos reales se incorporan en migraciones posteriores, una fila por edición y con fuente verificable (columna `source`). Por ahora `source` admite `NULL`; se hará obligatoria cuando todos los eventos tengan fuente.
+- **Sin datos inventados.** Los eventos reales se incorporan en migraciones de datos (como 005), una fila por edición y con fuente verificable (columna `source`): la página oficial concreta donde consta el evento. Lo que la fuente no publica (precio, hora de fin, descripción) se queda en `NULL`, y se excluyen los eventos aplazados sin nueva fecha o con datos contradictorios entre fuentes. Por ahora `source` admite `NULL`; se hará obligatoria cuando todos los eventos tengan fuente.
 - **Archivos ya aplicados.** Si hace falta un cambio sobre una migración ya ejecutada, crea una migración nueva en lugar de editar la antigua.
