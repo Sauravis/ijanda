@@ -242,25 +242,75 @@ return function (App $app) {
     });
 
 
+    // Agenda de eventos (modelo de la migración 003).
+    //
+    // Filtros opcionales, todos con formato AAAA-MM-DD:
+    //   ?date=  eventos que se celebran ese día (incluye los de varios días)
+    //   ?from=  eventos que terminan ese día o después
+    //   ?to=    eventos que empiezan ese día o antes
+    // Un evento sin end_date dura un solo día.
+    //
+    // Compatibilidad: `date` es un alias de start_date para el frontend actual;
+    // se retirará cuando la app use start_date / end_date.
     $app->get('/events', function (Request $request, Response $response, $args) {
         $db = $this->get('db');
         $params = $request->getQueryParams();
 
-        // Opción: filtrar por fecha si se pasa en query ?date=YYYY-MM-DD
-        if (isset($params['date'])) {
-            $date = $params['date'];
-            $stmt = $db->prepare("SELECT events.*, places.name as place_name FROM events 
-                              LEFT JOIN places ON events.place_id = places.id 
-                              WHERE events.date = :date");
-            $stmt->bindParam(':date', $date);
-            $stmt->execute();
-            $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        } else {
-            // Devuelve todos los eventos si no se especifica fecha
-            $stmt = $db->query("SELECT events.*, places.name as place_name FROM events 
-                            LEFT JOIN places ON events.place_id = places.id");
-            $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $jsonError = function (string $message) use ($response) {
+            $response->getBody()->write(json_encode(['error' => $message]));
+            return $response->withStatus(400)->withHeader('Content-Type', 'application/json');
+        };
+
+        // Fecha real del calendario con formato AAAA-MM-DD.
+        $isValidDate = function ($value): bool {
+            if (!is_string($value) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m)) {
+                return false;
+            }
+            return checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
+        };
+
+        $where = [];
+        $bindings = [];
+        foreach (['date', 'from', 'to'] as $name) {
+            if (!array_key_exists($name, $params)) {
+                continue;
+            }
+            if (!$isValidDate($params[$name])) {
+                return $jsonError("El parámetro '$name' debe ser una fecha válida con formato AAAA-MM-DD");
+            }
+            $bindings[":$name"] = $params[$name];
         }
+        if (isset($bindings[':from'], $bindings[':to']) && $bindings[':from'] > $bindings[':to']) {
+            return $jsonError("'from' no puede ser posterior a 'to'");
+        }
+
+        if (isset($bindings[':date'])) {
+            // Cada marcador se usa una sola vez (no depende de la emulación de PDO).
+            $bindings[':date_end'] = $bindings[':date'];
+            $where[] = 'events.start_date <= :date AND COALESCE(events.end_date, events.start_date) >= :date_end';
+        }
+        if (isset($bindings[':from'])) {
+            $where[] = 'COALESCE(events.end_date, events.start_date) >= :from';
+        }
+        if (isset($bindings[':to'])) {
+            $where[] = 'events.start_date <= :to';
+        }
+
+        $sql = "SELECT events.id, events.name, events.description,
+                       events.start_date AS date,
+                       events.start_date, events.end_date, events.start_time, events.end_time,
+                       events.venue, events.municipality, events.place_id,
+                       places.name AS place_name, places.location AS place_location,
+                       events.is_free, events.price_text, events.url, events.status,
+                       events.source, events.series
+                FROM events
+                LEFT JOIN places ON events.place_id = places.id"
+             . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+             . ' ORDER BY events.start_date, events.start_time IS NULL, events.start_time, events.id';
+
+        $stmt = $db->prepare($sql);
+        $stmt->execute($bindings);
+        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $response->getBody()->write(json_encode($events));
         return $response->withHeader('Content-Type', 'application/json');

@@ -50,13 +50,33 @@ CREATE TABLE favorites (
 );
 
 -- Table events
+-- Modelo de agenda (ver database/migrations/003_events_model.up.sql).
+-- end_date NULL = evento de un día; ubicación (venue, municipality, place_id),
+-- horarios, precio, enlace, fuente y serie son opcionales.
 CREATE TABLE events (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT,
-    date DATE,
+    start_date DATE NOT NULL,
+    end_date DATE NULL DEFAULT NULL,
+    start_time TIME NULL DEFAULT NULL,
+    end_time TIME NULL DEFAULT NULL,
+    venue VARCHAR(150) NULL DEFAULT NULL,
+    municipality VARCHAR(100) NULL DEFAULT NULL,
     place_id INT,
-    FOREIGN KEY (place_id) REFERENCES places (id)
+    is_free TINYINT NULL DEFAULT NULL,
+    price_text VARCHAR(255) NULL DEFAULT NULL,
+    url VARCHAR(500) NULL DEFAULT NULL,
+    status ENUM('scheduled', 'cancelled', 'postponed') NOT NULL DEFAULT 'scheduled',
+    source VARCHAR(255) NULL DEFAULT NULL,
+    series VARCHAR(100) NULL DEFAULT NULL,
+    FOREIGN KEY (place_id) REFERENCES places (id),
+    INDEX idx_events_start_date (start_date),
+    INDEX idx_events_series (series),
+    CONSTRAINT chk_events_date_range CHECK (end_date IS NULL OR end_date >= start_date),
+    CONSTRAINT chk_events_time_pair CHECK (end_time IS NULL OR start_time IS NOT NULL),
+    CONSTRAINT chk_events_url CHECK (url IS NULL OR url LIKE 'https://%'),
+    CONSTRAINT chk_events_is_free CHECK (is_free IS NULL OR is_free IN (0, 1))
 );
 
 -- Insertar usuarios de prueba
@@ -264,36 +284,11 @@ VALUES (
 -- Insertar favoritos
 INSERT INTO
     favorites (user_id, place_id)
-VALUES (1, 1), -- Juan: Sendero del Río
-    (1, 2), -- Juan: Playa El Palmar
-    (2, 3), -- María: Castillo de Medina
+VALUES (1, 1), -- Jose Diego: Sendero Cala de Roche
+    (1, 2), -- Jose Diego: Sendero de la Torre del Tajo
+    (2, 3), -- testing: Ruta Tómbolo de Trafalgar
     (2, 4);
--- María: Restaurante Mar y Tierra
+-- testing: Ruta por las Marismas de Barbate
 
--- Insertar eventos
-INSERT INTO
-    events (
-        name,
-        description,
-        date,
-        place_id
-    )
-VALUES (
-        'Concierto de Verano',
-        'Música en directo junto al mar.',
-        '2025-07-15',
-        2
-    ), -- Playa El Palmar
-    (
-        'Feria Gastronómica',
-        'Degustación de platos típicos de la región.',
-        '2025-06-10',
-        4
-    ), -- Restaurante Mar y Tierra
-    (
-        'Ruta Nocturna',
-        'Excursión nocturna por el sendero.',
-        '2025-08-01',
-        1
-    );
--- Sendero del Río
+-- La tabla events empieza vacía: los eventos reales se incorporan mediante
+-- migraciones, con fuente verificable (ver migrations/README.md).

@@ -13,11 +13,19 @@ import {
     capitalize,
     formatLongDate,
     formatMonthYear,
-    isPastDate,
     monthStartISO,
     parseISODate,
     todayISO,
 } from '../../utils/dates';
+import {
+    countScheduledByDay,
+    eventsOnDay,
+    getStartDate,
+    isActiveOn,
+    splitEvents,
+    minutesOfDay,
+    upcomingGroupDate,
+} from '../../utils/events';
 
 const MAX_WIDTH = 1100;
 // Con 720 px de contenido o más (tabletas y escritorio), calendario a la izquierda
@@ -114,20 +122,56 @@ const calendarTheme = {
 
 // --- Pantalla ------------------------------------------------------------------
 
-const sortEvents = (list) =>
-    [...list].sort((a, b) => {
-        const da = parseISODate(a.date) ? a.date : '9999-99-99'; // sin fecha, al final
-        const db = parseISODate(b.date) ? b.date : '9999-99-99';
-        return da === db ? Number(a.id) - Number(b.id) : da < db ? -1 : 1;
-    });
-
 const plural = (n, one, many) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
-export default function EventsScreen() {
+// Eventos anteriores visibles antes de pulsar «Ver todos».
+const PAST_PREVIEW = 5;
+
+// Agrupa por mes. keyDate(e) da la fecha que decide el mes (o null: «Fecha por confirmar»).
+function groupByMonth(list, keyDate) {
+    const result = [];
+    list.forEach((e) => {
+        const d = parseISODate(keyDate(e));
+        const key = d ? `${d.year}-${d.month}` : 'sin-fecha';
+        let group = result[result.length - 1];
+        if (!group || group.key !== key) {
+            group = { key, title: d ? formatMonthYear(d.year, d.month) : 'Fecha por confirmar', items: [] };
+            result.push(group);
+        }
+        group.items.push(e);
+    });
+    return result;
+}
+
+// Mensaje de estado vacío: icono en un círculo suave, título y texto.
+function EmptyState({ icon, title, text, children }) {
+    return (
+        <View style={styles.empty}>
+            <View style={styles.emptyIcon} aria-hidden>
+                <MaterialCommunityIcons name={icon} size={30} color={colors.primary} />
+            </View>
+            <AppText variant="h3" align="center" role="heading">
+                {title}
+            </AppText>
+            {text ? (
+                <AppText variant="bodySm" color="textMuted" align="center" style={styles.emptyText}>
+                    {text}
+                </AppText>
+            ) : null}
+            {children ? <View style={styles.emptyActions}>{children}</View> : null}
+        </View>
+    );
+}
+
+export default function EventsScreen({ navigation }) {
     const [events, setEvents] = useState([]);
     const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
     const [selectedDate, setSelectedDate] = useState(null);
-    const today = todayISO();
+    const now = new Date();
+    const today = todayISO(now);
+    // Hora actual en minutos: un evento nocturno (22:00 – 02:00) sigue «en curso»
+    // hasta su hora de fin del día siguiente.
+    const nowMinutes = minutesOfDay(now);
     const currentMonth = monthStartISO(today);
     const [visibleMonth, setVisibleMonth] = useState(currentMonth);
     const scrollRef = useRef(null);
@@ -145,7 +189,7 @@ export default function EventsScreen() {
         setStatus('loading');
         try {
             const data = await eventPlaces();
-            setEvents(sortEvents(Array.isArray(data) ? data : []));
+            setEvents(Array.isArray(data) ? data : []);
             setStatus('ready');
         } catch (error) {
             console.error('Error cargando eventos:', error);
@@ -157,70 +201,51 @@ export default function EventsScreen() {
         loadEvents();
     }, [loadEvents]);
 
-    const eventsByDate = useMemo(() => {
-        const map = {};
-        events.forEach((e) => {
-            if (!parseISODate(e.date)) return;
-            const key = e.date.slice(0, 10);
-            (map[key] = map[key] || []).push(e);
-        });
-        return map;
-    }, [events]);
+    // Próximos (incluye los que están en curso) y anteriores, clasificados por fechas.
+    const { upcoming, past } = useMemo(() => splitEvents(events, today, nowMinutes), [events, today, nowMinutes]);
+    const [showAllPast, setShowAllPast] = useState(false);
+
+    // Puntos del calendario: cada día de cada evento programado, también los de
+    // varios días. Cancelados y aplazados no marcan días (ver countScheduledByDay).
+    const scheduledByDay = useMemo(() => countScheduledByDay(events), [events]);
 
     const markedDates = useMemo(() => {
         const marks = {};
-        Object.entries(eventsByDate).forEach(([date, list]) => {
-            marks[date] = { marked: true, accessibilityLabel: `, ${plural(list.length, 'evento', 'eventos')}` };
+        Object.entries(scheduledByDay).forEach(([date, count]) => {
+            marks[date] = { marked: true, accessibilityLabel: `, ${plural(count, 'evento', 'eventos')}` };
         });
         if (selectedDate) {
-            const base = marks[selectedDate] || { accessibilityLabel: ', sin eventos' };
+            const base = marks[selectedDate] || { accessibilityLabel: ', sin eventos programados' };
             marks[selectedDate] = { ...base, selected: true, accessibilityLabel: `${base.accessibilityLabel}, seleccionado` };
         }
         return marks;
-    }, [eventsByDate, selectedDate]);
+    }, [scheduledByDay, selectedDate]);
 
     const onDayPress = useCallback((day) => {
         setSelectedDate((prev) => (prev === day.dateString ? null : day.dateString));
     }, []);
 
-    // Desde una tarjeta: el calendario salta al mes del evento y marca su día.
+    // Desde una tarjeta: el calendario salta al mes del evento y marca su día
+    // (hoy, si el evento está en curso; si no, su primer día).
     const showEventInCalendar = useCallback((event) => {
-        const date = event.date.slice(0, 10);
+        const date = isActiveOn(event, today) ? today : getStartDate(event);
+        if (!date) return;
         setSelectedDate(date);
         setVisibleMonth(monthStartISO(date));
         if (!isWide) scrollRef.current?.scrollTo({ y: 0, animated: true });
-    }, [isWide]);
+    }, [isWide, today]);
 
-    const listEvents = selectedDate ? eventsByDate[selectedDate] || [] : events;
-    const hasUpcoming = events.some((e) => parseISODate(e.date) && !isPastDate(e.date, today));
+    // Día seleccionado: todos los eventos que lo ocupan, sea cual sea su estado.
+    const dayEvents = useMemo(() => (selectedDate ? eventsOnDay(events, selectedDate) : []), [events, selectedDate]);
 
-    // Agrupación por mes para "Todos los eventos".
-    const groups = useMemo(() => {
-        const result = [];
-        listEvents.forEach((e) => {
-            const d = parseISODate(e.date);
-            const key = d ? `${d.year}-${d.month}` : 'sin-fecha';
-            const title = d ? formatMonthYear(d.year, d.month) : 'Sin fecha';
-            let group = result[result.length - 1];
-            if (!group || group.key !== key) {
-                group = { key, title, items: [] };
-                result.push(group);
-            }
-            group.items.push(e);
-        });
-        return result;
-    }, [listEvents]);
+    // Próximos agrupados por mes (los que están en curso, en el mes actual).
+    const upcomingGroups = useMemo(() => groupByMonth(upcoming, (e) => upcomingGroupDate(e, today)), [upcoming, today]);
+    const visiblePast = showAllPast ? past : past.slice(0, PAST_PREVIEW);
 
     const renderCards = (items) => (
         <View style={styles.cards}>
             {items.map((e) => (
-                <EventCard
-                    key={String(e.id)}
-                    event={e}
-                    width={cardWidth}
-                    isPast={isPastDate(e.date, today)}
-                    onPress={showEventInCalendar}
-                />
+                <EventCard key={String(e.id)} event={e} today={today} nowMinutes={nowMinutes} width={cardWidth} onPress={showEventInCalendar} />
             ))}
         </View>
     );
@@ -278,12 +303,19 @@ export default function EventsScreen() {
         );
     } else if (events.length === 0) {
         list = (
-            <View style={styles.message}>
-                <MaterialCommunityIcons name="calendar-blank-outline" size={32} color={colors.textMuted} />
-                <AppText variant="body" color="textMuted" align="center" style={styles.messageTextLast}>
-                    Todavía no hay eventos publicados.
-                </AppText>
-            </View>
+            <EmptyState
+                icon="calendar-blank-outline"
+                title="Todavía no hay eventos publicados"
+                text="Publicaremos aquí las actividades de La Janda cuando estén confirmadas por fuentes oficiales."
+            >
+                <Button
+                    title="Explorar lugares"
+                    variant="secondary"
+                    icon="compass-outline"
+                    fullWidth={false}
+                    onPress={() => navigation?.navigate('ExploreTab')}
+                />
+            </EmptyState>
         );
     } else if (selectedDate) {
         list = (
@@ -291,7 +323,7 @@ export default function EventsScreen() {
                 <View style={styles.sectionHeader}>
                     <View style={styles.sectionTitleWrap}>
                         <AppText variant="caption" color="textMuted">
-                            {plural(listEvents.length, 'evento', 'eventos')}
+                            {plural(dayEvents.length, 'evento', 'eventos')}
                         </AppText>
                         <AppText variant="h2" style={styles.sectionTitle}>
                             {capitalize(formatLongDate(selectedDate))}
@@ -306,7 +338,7 @@ export default function EventsScreen() {
                         accessibilityLabel="Ver todos los eventos"
                     />
                 </View>
-                {listEvents.length === 0 ? (
+                {dayEvents.length === 0 ? (
                     <View style={styles.message}>
                         <MaterialCommunityIcons name="calendar-remove-outline" size={32} color={colors.textMuted} />
                         <AppText variant="body" color="textMuted" align="center" style={styles.messageTextLast}>
@@ -314,39 +346,74 @@ export default function EventsScreen() {
                         </AppText>
                     </View>
                 ) : (
-                    renderCards(listEvents)
+                    renderCards(dayEvents)
                 )}
             </>
         );
     } else {
         list = (
             <>
+                {/* Próximos eventos: en curso y futuros, por fecha ascendente. */}
                 <View style={styles.sectionHeader}>
                     <View style={styles.sectionTitleWrap}>
                         <AppText variant="caption" color="textMuted">
-                            {plural(events.length, 'evento', 'eventos')}
+                            {upcoming.length ? plural(upcoming.length, 'evento', 'eventos') : 'Sin eventos'}
                         </AppText>
-                        <AppText variant="h2" style={styles.sectionTitle}>
-                            Todos los eventos
+                        <AppText variant="h2" role="heading" style={styles.sectionTitle}>
+                            Próximos eventos
                         </AppText>
                     </View>
                 </View>
-                {!hasUpcoming ? (
-                    <View style={styles.info}>
-                        <MaterialCommunityIcons name="information-outline" size={20} color={colors.primary} />
-                        <AppText variant="bodySm" style={styles.infoText}>
-                            No hay eventos próximos. Estos son los eventos ya celebrados.
-                        </AppText>
+                {upcoming.length === 0 ? (
+                    <EmptyState
+                        icon="calendar-search"
+                        title="No hay próximos eventos publicados"
+                        text="Cuando se confirmen nuevas actividades en La Janda, aparecerán aquí."
+                    />
+                ) : (
+                    upcomingGroups.map((g) => (
+                        <View key={g.key} style={styles.group}>
+                            <AppText variant="h3" role="heading" style={styles.groupTitle}>
+                                {g.title}
+                            </AppText>
+                            {renderCards(g.items)}
+                        </View>
+                    ))
+                )}
+
+                {/* Eventos anteriores: del más reciente al más antiguo. */}
+                {past.length ? (
+                    <View style={styles.pastSection}>
+                        <View style={styles.sectionHeader}>
+                            <View style={styles.sectionTitleWrap}>
+                                <AppText variant="caption" color="textMuted">
+                                    {plural(past.length, 'evento', 'eventos')}
+                                </AppText>
+                                <AppText variant="h2" role="heading" style={styles.sectionTitle}>
+                                    Eventos anteriores
+                                </AppText>
+                            </View>
+                        </View>
+                        {renderCards(visiblePast)}
+                        {past.length > PAST_PREVIEW ? (
+                            <View style={styles.moreRow}>
+                                <Button
+                                    title={showAllPast ? 'Ver menos' : `Ver todos (${past.length})`}
+                                    variant="ghost"
+                                    icon={showAllPast ? 'chevron-up' : 'chevron-down'}
+                                    fullWidth={false}
+                                    style={styles.moreButton}
+                                    onPress={() => setShowAllPast((v) => !v)}
+                                    accessibilityLabel={
+                                        showAllPast
+                                            ? 'Ver menos eventos anteriores'
+                                            : `Ver todos los eventos anteriores (${past.length})`
+                                    }
+                                />
+                            </View>
+                        ) : null}
                     </View>
                 ) : null}
-                {groups.map((g) => (
-                    <View key={g.key} style={styles.group}>
-                        <AppText variant="h3" role="heading" style={styles.groupTitle}>
-                            {g.title}
-                        </AppText>
-                        {renderCards(g.items)}
-                    </View>
-                ))}
             </>
         );
     }
@@ -544,17 +611,43 @@ const styles = StyleSheet.create({
     sectionTitle: {
         marginTop: 2,
     },
-    info: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        padding: spacing.sm,
+    pastSection: {
+        marginTop: spacing.xl,
+        paddingTop: spacing.lg,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: colors.borderStrong,
+    },
+    moreRow: {
+        marginTop: spacing.sm,
+    },
+    moreButton: {
+        alignSelf: 'center',
+    },
+    empty: {
+        alignItems: 'center',
+        paddingVertical: spacing.xl,
+        paddingHorizontal: spacing.lg,
         marginBottom: spacing.md,
-        borderRadius: radius.md,
+        borderRadius: radius.lg,
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.border,
+    },
+    emptyIcon: {
+        width: 64,
+        height: 64,
+        marginBottom: spacing.sm,
+        borderRadius: radius.pill,
+        alignItems: 'center',
+        justifyContent: 'center',
         backgroundColor: colors.primarySoft,
     },
-    infoText: {
-        flex: 1,
-        marginLeft: spacing.xs,
+    emptyText: {
+        marginTop: spacing.xs,
+        maxWidth: 420,
+    },
+    emptyActions: {
+        marginTop: spacing.md,
     },
     group: {
         marginBottom: spacing.lg,
