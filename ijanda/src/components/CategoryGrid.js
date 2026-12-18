@@ -37,7 +37,10 @@ const CategoryGrid = ({ onSelectCategory }) => {
         fetchCategories();
     }, [fetchCategories]);
 
-    const cardWidth = width > 0 ? (width - GAP * (COLUMNS - 1)) / COLUMNS : 0;
+    // Redondeo hacia abajo: con el ancho exacto (fraccionario en Android), el redondeo a
+    // píxeles puede hacer que dos tarjetas y el hueco sumen algo más que la fila, y la
+    // segunda tarjeta salte a la línea siguiente (una sola columna a medio ancho).
+    const cardWidth = width > 0 ? Math.floor((width - GAP * (COLUMNS - 1)) / COLUMNS) : 0;
 
     let body = null;
     if (width === 0) {

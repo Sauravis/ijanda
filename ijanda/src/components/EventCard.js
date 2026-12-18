@@ -1,5 +1,5 @@
 import React from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppText } from './ui';
 import { colors, fontFamily, radius, shadows, spacing } from '../theme';
@@ -18,6 +18,13 @@ import {
 } from '../utils/events';
 
 // Etiquetas: siempre con texto e icono (no solo color).
+// En móvil, el día o el intervalo («18–20») va en una sola línea dentro del bloque de
+// fecha y se reduce si no cabe (por ejemplo, con la fuente del sistema ampliada): si no,
+// Android lo parte en «18–2» / «0». En web el texto ya cabe y no se toca.
+const DATE_DAY_FIT = Platform.OS === 'web'
+    ? {}
+    : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5 };
+
 const BADGES = {
     ongoing: { text: 'En curso', icon: 'progress-clock', bg: colors.primary, border: colors.primary, fg: colors.onPrimary },
     finished: { text: 'Finalizado', icon: 'check', bg: colors.surfaceAlt, border: colors.borderStrong, fg: colors.textMuted },
@@ -116,6 +123,7 @@ export default function EventCard({ event, today, nowMinutes, width, onPress }) 
                     {parts && !isPostponed ? (
                         <>
                             <AppText
+                                {...DATE_DAY_FIT}
                                 style={[
                                     styles.dateDay,
                                     parts.range && styles.dateDayRange,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import { ImageBackground, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppText, PhotoScrim } from './ui';
 import { colors, fontFamily, radius, shadows, spacing } from '../theme';
@@ -9,6 +9,13 @@ import { getCategoryPresentation } from '../constants/categories';
  * Tarjeta fotográfica de categoría (cuadrícula de Explorar).
  * La foto e icono salen de constants/categories; el nombre, de la API.
  */
+// En móvil, el nombre va en una sola línea y se reduce si no cabe (por ejemplo, con la
+// fuente del sistema ampliada): si no, Android parte la palabra («Monumento-s»).
+// En web se mantiene el ajuste a dos líneas, que no parte palabras.
+const TITLE_FIT = Platform.OS === 'web'
+    ? { numberOfLines: 2 }
+    : { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.6 };
+
 export default function CategoryCard({ name, width, onPress }) {
     const { icon, image } = getCategoryPresentation(name);
     const height = Math.round(width * 1.2); // proporción 5:6, algo vertical
@@ -21,7 +28,7 @@ export default function CategoryCard({ name, width, onPress }) {
                 <MaterialCommunityIcons name={icon} size={18} color={colors.primary} />
             </View>
             <View style={styles.footer}>
-                <AppText style={styles.title} numberOfLines={2}>
+                <AppText style={styles.title} {...TITLE_FIT}>
                     {name}
                 </AppText>
                 <View style={styles.cta}>
