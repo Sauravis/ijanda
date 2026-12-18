@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PixelRatio, StyleSheet, View } from 'react-native';
+import { PixelRatio, Platform, StyleSheet, View } from 'react-native';
 
 // Color base del velo: el tono "ink" de la paleta (#23261E).
 const INK_RGB = '35, 38, 30';
@@ -16,11 +16,32 @@ const STRIPE_HEIGHT = 3;
  * si sus bordes cayeran en fracciones de píxel, entre franjas aparecerían
  * líneas claras visibles sobre la foto.
  *
+ * En web se usa un único degradado CSS (linear-gradient) con los mismos puntos:
+ * con escalas de pantalla no enteras (125 %, 150 %, zoom del navegador) los bordes
+ * de las franjas no coinciden con píxeles físicos y se ven líneas horizontales.
+ *
  * <PhotoScrim stops={[[0, 0.4], [0.4, 0.05], [1, 0.85]]} />
  *
  * @param {Array<[number, number]>} stops  Pares [posición 0–1, opacidad 0–1], ordenados.
  */
-export default function PhotoScrim({ stops = [[0, 0], [1, 0.8]], style }) {
+export default function PhotoScrim(props) {
+    return Platform.OS === 'web' ? <WebScrim {...props} /> : <StripedScrim {...props} />;
+}
+
+function WebScrim({ stops = [[0, 0], [1, 0.8]], style }) {
+    const gradient = stops
+        .map(([position, alpha]) => `rgba(${INK_RGB}, ${alpha}) ${(position * 100).toFixed(2)}%`)
+        .join(', ');
+    return (
+        <View
+            pointerEvents="none"
+            aria-hidden
+            style={[StyleSheet.absoluteFill, { backgroundImage: `linear-gradient(to bottom, ${gradient})` }, style]}
+        />
+    );
+}
+
+function StripedScrim({ stops = [[0, 0], [1, 0.8]], style }) {
     const [height, setHeight] = useState(0);
 
     const alphaAt = (t) => {
