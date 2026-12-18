@@ -207,13 +207,30 @@
       "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
     },
     {
+      "file": "commons-faro-de-trafalgar-atardecer.jpg",
+      "place_id": null,
+      "place_name": null,
+      "title": "Faro de Trafalgar al atardecer",
+      "app_uses": [
+        "hero"
+      ],
+      "author": "David Galindo Caballero",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Faro_de_Trafalgar_al_atardecer.jpg",
+      "source_title": "File:Faro de Trafalgar al atardecer.jpg",
+      "attribution": "David Galindo Caballero · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Recorte propio a 3:2 (3360 × 2240 px desde el píxel 245, original 3761 × 2240 px) centrado en el faro, reducido a 1440 × 960 px, JPEG calidad 84. Sin cambios de color.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Portada en prueba, a petición del responsable del proyecto. Página del archivo en Commons: author=[[User:Dagalca|David Galindo Caballero]], licencia {{self|cc-by-sa-4.0}} (el autor la publica con su propia cuenta, subida el 2016-12-04); sin avisos de borrado, copyvio ni permisos; categorías «Faro de Cabo Trafalgar» y «Sunsets of Spain». Descripción: «Faro de Trafalgar al atardecer» (2016-11-24). Reserva: el campo source remite al blog del autor (guiameporelmundo.com/vejer-de-la-frontera/), que no se pudo consultar; no consta permiso VRT, pero la licencia la declara el propio autor en Commons. Revisión visual: sin marcas de agua, rótulos ni personas reconocibles."
+    },
+    {
       "file": "commons-faro-de-trafalgar-zahora.jpg",
       "place_id": null,
       "place_name": null,
       "title": "Faro de Trafalgar",
-      "app_uses": [
-        "hero"
-      ],
+      "app_uses": [],
       "author": "Diego Delso",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
@@ -223,7 +240,7 @@
       "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 8541 × 5694 px). Sin otros cambios.",
       "verification_status": "verified",
       "verified_on": "2026-12-18",
-      "verification_notes": "Página del archivo en Commons: source={{own}}, author={{Creator:Diego Delso}}, licencia {{Cc-by-sa-4.0|attribution=Diego Delso}}; marcada como Quality image; sin restricciones ni avisos de borrado. Descripción en Commons: «Cape Trafalgar lighthouse, Zahora, Spain» (2015-12-09). Sin marcas de agua. Sustituye como portada a la foto anterior del faro («Playa Los Caños 2 Barbate.jpg»), que no se puede acreditar. Se descartó «File:Faro de Trafalgar al atardecer.jpg» (CC BY-SA 4.0, David Galindo Caballero) porque su origen declarado es un blog externo que no se pudo comprobar (el dominio no resolvía) y no consta permiso VRT."
+      "verification_notes": "Página del archivo en Commons: source={{own}}, author={{Creator:Diego Delso}}, licencia {{Cc-by-sa-4.0|attribution=Diego Delso}}; marcada como Quality image; sin restricciones ni avisos de borrado. Descripción en Commons: «Cape Trafalgar lighthouse, Zahora, Spain» (2015-12-09). Sin marcas de agua. Sustituye como portada a la foto anterior del faro («Playa Los Caños 2 Barbate.jpg»), que no se puede acreditar. Se descartó «File:Faro de Trafalgar al atardecer.jpg» (CC BY-SA 4.0, David Galindo Caballero) porque su origen declarado es un blog externo que no se pudo comprobar (el dominio no resolvía) y no consta permiso VRT. 2026-12-18: deja de ser la portada mientras se prueba commons-faro-de-trafalgar-atardecer.jpg; se conserva aprobada para poder volver a ella."
     },
     {
       "file": "commons-portada-feria-medina-sidonia.jpg",

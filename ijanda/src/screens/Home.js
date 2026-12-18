@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useIsFocused } from '@react-navigation/native';
@@ -10,6 +10,12 @@ import { HERO_IMAGE } from '../constants/categories';
 import { coverWithFocalPoint } from '../utils/imageLayout';
 
 const CONTENT_MAX_WIDTH = 480;
+
+// Sombra suave del texto sobre la foto: permite un velo más ligero sin perder legibilidad.
+const TEXT_SHADOW = Platform.select({
+    web: { textShadow: '0 1px 10px rgba(35, 38, 30, 0.55)' },
+    default: { textShadowColor: 'rgba(35, 38, 30, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 10 },
+});
 
 // Portada sin sesión: fotografía de La Janda a pantalla completa y acceso a la cuenta.
 export default function Home({ navigation }) {
@@ -30,7 +36,8 @@ export default function Home({ navigation }) {
     const contentTop = contentHeight == null ? null : size.height - bottomPadding - contentHeight;
     const textStart = contentTop == null ? 0.55 : Math.min(Math.max(contentTop / size.height, 0.2), 0.8);
     const fadeStart = Math.max(textStart - 0.15, 0.12);
-    const scrimStops = [[0, 0.45], [Math.min(0.2, fadeStart - 0.01), 0.1], [fadeStart, 0.2], [textStart, 0.62], [1, 0.9]];
+    // Velo ligero para que la foto del atardecer conserve su luz; el texto lleva además una sombra suave.
+    const scrimStops = [[0, 0.3], [Math.min(0.2, fadeStart - 0.01), 0.02], [fadeStart, 0.1], [textStart, 0.5], [1, 0.72]];
 
     return (
         <View
@@ -75,7 +82,7 @@ export default function Home({ navigation }) {
                         <View style={styles.brandMark} aria-hidden>
                             <MaterialCommunityIcons name="map-marker" size={14} color={colors.primary} />
                         </View>
-                        <AppText variant="caption" color="warmWhite">
+                        <AppText variant="caption" color="warmWhite" style={styles.shadowed}>
                             La Janda · Cádiz
                         </AppText>
                     </View>
@@ -88,7 +95,7 @@ export default function Home({ navigation }) {
                     <AppText variant="body" color="warmWhite" style={styles.tagline}>
                         Vive La Janda.
                     </AppText>
-                    <AppText variant="body" color="warmWhite" style={styles.subtitle}>
+                    <AppText variant="body" color="warmWhite" style={[styles.subtitle, styles.shadowed]}>
                         Explora. Descubre. Disfruta.
                     </AppText>
 
@@ -157,13 +164,16 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginRight: spacing.xs,
     },
+    shadowed: TEXT_SHADOW,
     title: {
+        ...TEXT_SHADOW,
         fontFamily: fontFamily.display,
         fontSize: 56,
         lineHeight: 64,
         marginTop: spacing.xs,
     },
     tagline: {
+        ...TEXT_SHADOW,
         ...typography.h2,
         marginTop: spacing.xxs,
     },
@@ -189,6 +199,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255, 255, 255, 0.15)',
     },
     creditsLinkText: {
+        ...TEXT_SHADOW,
         marginLeft: spacing.xxs,
         fontFamily: fontFamily.medium,
         fontSize: 14,

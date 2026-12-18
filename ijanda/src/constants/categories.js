@@ -10,11 +10,11 @@ import { getImageForUse } from '../utils/placeImage';
 export const HERO_IMAGE = {
     // Si se cambia la foto de «hero» en credits.json, revisar también label, aspectRatio y foco.
     source: getImageForUse('hero'),
-    label: 'Faro de Trafalgar entre las dunas, en Zahora (Barbate)',
-    aspectRatio: 1280 / 853,
-    // Punto de interés (0–1): el faro, algo a la derecha del centro. Se usa para recortar sin cortarlo.
-    focalX: 0.53,
-    focalY: 0.55,
+    label: 'Faro de Trafalgar al atardecer, reflejado en una laguna entre las dunas (Barbate)',
+    aspectRatio: 1440 / 960,
+    // Punto de interés (0–1): el faro, centrado; se baja un poco para que también entre su reflejo.
+    focalX: 0.5,
+    focalY: 0.4,
 };
 
 const CATEGORY_PRESENTATION = {
