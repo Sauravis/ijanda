@@ -10,6 +10,8 @@ web-build/
 expo-env.d.ts
 
 # Native
+# Proyecto Android generado por «expo prebuild» (se regenera desde app.json)
+/android/
 .kotlin/
 *.orig.*
 *.jks
