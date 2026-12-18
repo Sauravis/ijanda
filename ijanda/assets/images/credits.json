@@ -16,7 +16,8 @@
     "Las licencias CC BY y CC BY-SA exigen atribución: autor, licencia y enlace a la fuente (campos attribution, license_url y source_url).",
     "Los archivos de «retired» se conservan en disco, pero no se empaquetan en la app.",
     "Las cadenas «Copyright Hewlett-Packard», «Adobe» o «International Color Consortium» de algunos archivos antiguos pertenecen a perfiles de color, no a la autoría de la foto.",
-    "app_uses decide qué foto aprobada aparece en portada, categorías y perfil (cada uso, en una sola imagen). La app la obtiene con getImageForUse() y la pantalla «Créditos de las fotografías» lista los usos."
+    "app_uses decide qué foto aprobada aparece en portada, categorías y perfil (cada uso, en una sola imagen). La app la obtiene con getImageForUse() y la pantalla «Créditos de las fotografías» lista los usos.",
+    "Las entradas con «illustrative»: true son imágenes ilustrativas para fichas sin foto exacta disponible: «illustrative_note» lo advierte («Imagen ilustrativa, no corresponde necesariamente…») y «subject» describe lo que muestra la foto realmente. La app las marca como «Imagen ilustrativa» en la tarjeta, la ficha y los créditos. Esas fichas siguen en «pending_places»."
   ],
   "images": [
     {
@@ -223,6 +224,262 @@
       "verification_status": "verified",
       "verified_on": "2026-12-18",
       "verification_notes": "Página del archivo en Commons: source={{own}}, author={{Creator:Diego Delso}}, licencia {{Cc-by-sa-4.0|attribution=Diego Delso}}; marcada como Quality image; sin restricciones ni avisos de borrado. Descripción en Commons: «Cape Trafalgar lighthouse, Zahora, Spain» (2015-12-09). Sin marcas de agua. Sustituye como portada a la foto anterior del faro («Playa Los Caños 2 Barbate.jpg»), que no se puede acreditar. Se descartó «File:Faro de Trafalgar al atardecer.jpg» (CC BY-SA 4.0, David Galindo Caballero) porque su origen declarado es un blog externo que no se pudo comprobar (el dominio no resolvía) y no consta permiso VRT."
+    },
+    {
+      "file": "commons-portada-feria-medina-sidonia.jpg",
+      "place_id": null,
+      "place_name": null,
+      "title": "Portada de la Feria y Fiestas de Medina Sidonia",
+      "app_uses": [
+        "category:fiestas"
+      ],
+      "author": "Danipan",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:PortadaFeria08.JPG",
+      "source_title": "File:PortadaFeria08.JPG",
+      "attribution": "Danipan · CC BY-SA 3.0 · Wikimedia Commons",
+      "modifications": "Recorte propio de la mitad superior (1600 × 800 px desde el borde superior, original 1600 × 1200 px) reducido a 1280 × 640 px, JPEG calidad 82, para dejar fuera unos barriles con marca comercial.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Página del archivo en Commons: source={{own}}, author=[[User:Danipan]], licencia {{self|cc-by-sa-3.0}}; sin avisos de borrado, copyvio ni permisos. Descripción: «Portada de la Feria y Fiestas de Medina-Sidonia 2008» (8 de junio de 2008), categoría «2008 in Medina Sidonia». Es una fiesta real de La Janda, no una imagen ilustrativa. Revisión visual: los barriles de la parte inferior del original llevan la marca «Tío Pepe», por eso se recortan; en el recorte no hay marcas legibles, marcas de agua ni rostros reconocibles. Se descartaron las fotos del pregón del Carnaval de Benalup-Casas Viejas (CC BY-SA 2.0) porque muestran rostros reconocibles y un cartel informativo."
+    },
+    {
+      "file": "commons-playa-del-carmen-barbate.jpg",
+      "place_id": 8,
+      "place_name": "Playa del Carmen",
+      "app_uses": [],
+      "author": "Jorge Campos Pérez",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Playa_de_Barbate_-_panoramio.jpg",
+      "source_title": "File:Playa de Barbate - panoramio.jpg",
+      "attribution": "Jorge Campos Pérez · CC BY-SA 3.0 · Wikimedia Commons",
+      "modifications": "Recorte del extremo derecho de la panorámica original (zona de 3048 × 2032 px de un original de 10805 × 2032 px) y reducción a 1280 × 853 px. La copia recortada se distribuye con la misma licencia (CC BY-SA 3.0).",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Archivo en la categoría «Playa del Carmen, Barbate», procedente de Panoramio y revisado por usuarios de confianza; coordenadas de la foto 36.1863, -5.9210, en la misma playa urbana que la ficha. Revisión visual: playa con el paseo marítimo y la torre-faro de Barbate, sin marcas de agua ni personas identificables."
+    },
+    {
+      "file": "commons-acueducto-de-santa-lucia-vejer.jpg",
+      "place_id": 10,
+      "place_name": "Acueducto romano de Santa Lucía",
+      "app_uses": [],
+      "author": "El Pantera",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Acueducto_de_Santa_Luc%C3%ADa_(Vejer)_-_P1450038.jpg",
+      "source_title": "File:Acueducto de Santa Lucía (Vejer) - P1450038.jpg",
+      "attribution": "El Pantera · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2560 × 1920 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Descripción «Acueducto de Santa Lucía (Vejer)», obra propia, categorías «Aqueducts in Andalusia» y «Vejer de la Frontera». Revisión visual: arcos del acueducto, sin marcas de agua."
+    },
+    {
+      "file": "commons-barcos-de-almadraba-barbate.jpg",
+      "place_id": 13,
+      "place_name": "Ruta del Atún Rojo de Almadraba",
+      "app_uses": [],
+      "author": "PEPE GADEIRAS",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Barbate,_barcos_de_almadraba_de_at%C3%BAn.jpg",
+      "source_title": "File:Barbate, barcos de almadraba de atún.jpg",
+      "attribution": "PEPE GADEIRAS · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 1920 px (original 3168 × 4752 px) y recorte horizontal de la franja de los barcos a 1280 × 960 px. La copia recortada se distribuye con la misma licencia (CC BY-SA 4.0).",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Descripción del autor: barcos de la pesca de almadraba de atún amarrados en el muelle de Barbate (obra propia, 2009, categoría «Symbols of Barbate»). Representa la almadraba de Barbate, no una actividad concreta de la ruta. Revisión visual: sin marcas de agua ni personas identificables."
+    },
+    {
+      "file": "commons-torta-parda-medina-sidonia.jpg",
+      "place_id": 15,
+      "place_name": "Degustación de dulces artesanos de Medina Sidonia",
+      "app_uses": [
+        "category:gastronomia"
+      ],
+      "author": "Xemenendura",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Torta_parda.jpg",
+      "source_title": "File:Torta parda.jpg",
+      "attribution": "Xemenendura · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 4000 × 3000 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Descripción «Dulce de Medina Sidonia, Cádiz, España», obra propia, categoría «Torta parda»; coordenadas de la foto 36.4654, -5.9279 (Medina Sidonia). Revisión visual: una torta parda sin envase ni marcas comerciales, sin marcas de agua. Se descartó «Torta Parda 1.jpg» del mismo autor porque muestra el envase de un obrador."
+    },
+    {
+      "file": "commons-ilustrativa-vaca-retinta.jpg",
+      "place_id": 14,
+      "place_name": "Feria del Retinto",
+      "app_uses": [],
+      "author": "Falconaumanni",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Estrecho_de_Gibraltar_y_vaca.JPG",
+      "source_title": "File:Estrecho de Gibraltar y vaca.JPG",
+      "attribution": "Falconaumanni · CC BY-SA 3.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 817 px (original 3768 × 2406 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Obra propia. Descripción del archivo: «En la costa española una vaca retinta dormitando. Algeciras». Representa el ganado retinto que da nombre a la feria; no es una foto de la feria. Revisión visual: sin personas, marcas comerciales ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente al evento.",
+      "subject": "vaca de raza retinta junto al Estrecho de Gibraltar (Algeciras, Cádiz)"
+    },
+    {
+      "file": "commons-ilustrativa-vinedo-albariza-jerez.jpg",
+      "place_id": 16,
+      "place_name": "Visita a bodegas y queserías locales",
+      "app_uses": [],
+      "author": "El Pantera",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Vi%C3%B1edos_en_albariza_de_Jerez_-_P1240123.jpg",
+      "source_title": "File:Viñedos en albariza de Jerez - P1240123.jpg",
+      "attribution": "El Pantera · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2560 × 1920 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Obra propia. Descripción del archivo: «Viñedos en tierra albariza, Jerez de la Frontera». Representa el viñedo de la provincia; no muestra ninguna bodega concreta. Se descartaron fotos de quesos y barricas con etiquetas o precios visibles. Revisión visual: sin personas, marcas comerciales ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente a las bodegas y queserías de la visita.",
+      "subject": "viñedos en tierra albariza de Jerez de la Frontera (Cádiz)"
+    },
+    {
+      "file": "commons-ilustrativa-carnaval-de-cadiz.jpg",
+      "place_id": 17,
+      "place_name": "Carnaval de Barbate",
+      "app_uses": [],
+      "author": "TheOm3ga",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Calle_Columela_en_Carnaval_C%C3%A1diz.jpg",
+      "source_title": "File:Calle Columela en Carnaval Cádiz.jpg",
+      "attribution": "TheOm3ga · CC BY-SA 3.0 · Wikimedia Commons",
+      "modifications": "Recorte propio de 1067 × 800 px desde el píxel 160 (original 1067 × 1600 px) para centrar la decoración de la calle y dejar fuera los rostros del público; JPEG calidad 82.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Obra propia. Descripción del archivo: «Calle Columela en pleno Carnaval de Cádiz». Es el carnaval de Cádiz capital, no el de Barbate. Revisión visual: sin marcas comerciales destacadas ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente al evento.",
+      "subject": "decoración de carnaval en la calle Columela durante el Carnaval de Cádiz"
+    },
+    {
+      "file": "commons-ilustrativa-feria-de-chiclana.jpg",
+      "place_id": 18,
+      "place_name": "Feria de Vejer de la Frontera",
+      "app_uses": [],
+      "author": "Xemenendura",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Decoraci%C3%B3n_feria_de_Chiclana.jpg",
+      "source_title": "File:Decoración feria de Chiclana.jpg",
+      "attribution": "Xemenendura · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 4000 × 3000 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Obra propia, título «Decoración feria de Chiclana», descripción «Chiclana Cádiz». Es la feria de Chiclana, no la de Vejer. Se descartó otra foto de la misma feria con barriles etiquetados y una de Jerez con publicidad. Revisión visual: farolillos sin marcas comerciales ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente al evento.",
+      "subject": "farolillos de la feria de Chiclana de la Frontera (Cádiz)"
+    },
+    {
+      "file": "commons-ilustrativa-hoguera-de-san-juan.jpg",
+      "place_id": 19,
+      "place_name": "Fiesta de San Juan",
+      "app_uses": [],
+      "author": "El Pantera",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hoguera_de_San_Juan_en_Valdelagrana_-_IMG_20220623_235322.jpg",
+      "source_title": "File:Hoguera de San Juan en Valdelagrana - IMG 20220623 235322.jpg",
+      "attribution": "El Pantera · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 4000 × 3000 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Obra propia. Descripción del archivo: «Hoguera de San Juan en la playa de Valdelagrana - El Puerto de Santa María». No es la fiesta de Barbate. Revisión visual: siluetas nocturnas sin rostros reconocibles, sin marcas comerciales ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente al evento.",
+      "subject": "hoguera de San Juan en la playa de Valdelagrana (El Puerto de Santa María, Cádiz)"
+    },
+    {
+      "file": "commons-ilustrativa-gazpacho-andaluz.jpg",
+      "place_id": 20,
+      "place_name": "Fiesta del Gazpacho",
+      "app_uses": [],
+      "author": "Juan Emilio Prades Bel",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gazpacho_andaluz.jpg",
+      "source_title": "File:Gazpacho andaluz.jpg",
+      "attribution": "Juan Emilio Prades Bel · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 3072 × 2304 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Obra propia. Descripción del archivo: «Gazpacho andaluz, gastronomía tradicional de Andalucía (España)». Representa el plato, no la fiesta. Revisión visual: sin personas, marcas comerciales ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente al evento.",
+      "subject": "gazpacho andaluz, plato tradicional de Andalucía"
+    },
+    {
+      "file": "commons-ilustrativa-habitacion-hotel-tradicional.jpg",
+      "place_id": 21,
+      "place_name": "Hotel Boutique V",
+      "app_uses": [],
+      "author": "Sharon Mollerus",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Casa_1800_Granada_(6036897150).jpg",
+      "source_title": "File:Casa 1800 Granada (6036897150).jpg",
+      "attribution": "Sharon Mollerus · CC BY 2.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 2119 px (original 1997 × 3306 px) y recorte propio de 1280 × 960 px desde el píxel 560; JPEG calidad 82.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Foto de Flickr de la autora, licencia CC BY 2.0 confirmada por la revisión automática de Commons (FlickreviewR). Es otro alojamiento en otra ciudad, no el Hotel Boutique V. Revisión visual: sin personas, rótulos, marcas comerciales ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente al establecimiento.",
+      "subject": "habitación de Casa 1800, alojamiento en Granada"
+    },
+    {
+      "file": "commons-ilustrativa-camping.jpg",
+      "place_id": 22,
+      "place_name": "Camping La Rana Verde",
+      "app_uses": [],
+      "author": "Kotivalo",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Camping_site_in_northern_Spain_1994.jpg",
+      "source_title": "File:Camping site in northern Spain 1994.jpg",
+      "attribution": "Kotivalo · CC BY-SA 3.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 834 px (original 2393 × 1559 px) y recomprimida a JPEG calidad 75. Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Obra propia. Descripción del archivo: «Camping site in northern Spain, July 1994». No es el Camping La Rana Verde. Se descartó una foto de otro camping con su rótulo visible. Revisión visual: sin rótulos, marcas comerciales ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente al establecimiento.",
+      "subject": "tiendas de campaña en un camping del norte de España (julio de 1994)"
+    },
+    {
+      "file": "commons-ilustrativa-habitacion-hotel.jpg",
+      "place_id": 24,
+      "place_name": "Hotel Costa Luz",
+      "app_uses": [],
+      "author": "ktanaka",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Molino_la_Nava_-_panoramio_(2).jpg",
+      "source_title": "File:Molino la Nava - panoramio (2).jpg",
+      "attribution": "ktanaka · CC BY 3.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2816 × 2112 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y wikitexto). Foto de Panoramio del autor, licencia CC BY 3.0 confirmada por la revisión de Commons (Panoramioreview). Es otro alojamiento, no el Hotel Costa Luz. Se descartó una foto promocional subida por un hotel. Revisión visual: sin personas, rótulos, marcas comerciales ni marcas de agua.",
+      "illustrative": true,
+      "illustrative_note": "Imagen ilustrativa, no corresponde necesariamente al establecimiento.",
+      "subject": "habitación del alojamiento Molino la Nava"
     }
   ],
   "retired": [
@@ -550,69 +807,49 @@
   ],
   "pending_places": [
     {
-      "place_id": 8,
-      "place_name": "Playa del Carmen",
-      "reason": "No hay en Wikimedia Commons una imagen identificada como la Playa del Carmen de Barbate."
-    },
-    {
-      "place_id": 10,
-      "place_name": "Acueducto romano de Santa Lucía",
-      "reason": "No hay en Wikimedia Commons una imagen identificada como el acueducto de Santa Lucía (la categoría de Santa Lucía solo tiene fotos del núcleo y del molino)."
-    },
-    {
-      "place_id": 13,
-      "place_name": "Ruta del Atún Rojo de Almadraba",
-      "reason": "Ficha de temporada pendiente de decisión (fase 11A). Las fotos de almadraba encontradas son de otro lugar (Tabarca) o no indican dónde se tomaron."
-    },
-    {
       "place_id": 14,
       "place_name": "Feria del Retinto",
-      "reason": "Existencia y nombre del evento sin verificar (fase 11A). Sin imagen libre del evento."
-    },
-    {
-      "place_id": 15,
-      "place_name": "Degustación de dulces artesanos de Medina Sidonia",
-      "reason": "La única imagen libre localizada (alfajor de Medina Sidonia) está tomada a través de un escaparate, con reflejos y etiquetas de productos comerciales."
+      "reason": "Existencia y nombre del evento sin verificar (fase 11A). Sin imagen libre del evento. Revisión del 2026-12-18: la búsqueda «Feria del Retinto Zahara» no da resultados en Commons. La única foto libre de vaca retinta localizada se tomó en FEGASUR (Jerez de la Frontera), otro lugar y otro evento. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-vaca-retinta.jpg»)."
     },
     {
       "place_id": 16,
       "place_name": "Visita a bodegas y queserías locales",
-      "reason": "La ficha no se refiere a ningún lugar concreto (fase 11A)."
+      "reason": "La ficha no se refiere a ningún lugar concreto (fase 11A). Revisión del 2026-12-18: la única foto libre relacionada en Vejer es de una bodega concreta («Bodegas Gallardo») que la ficha no menciona. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-vinedo-albariza-jerez.jpg»)."
     },
     {
       "place_id": 17,
       "place_name": "Carnaval de Barbate",
-      "reason": "No hay en Wikimedia Commons imágenes del Carnaval de Barbate."
+      "reason": "No hay en Wikimedia Commons imágenes del Carnaval de Barbate. Revisión del 2026-12-18: la búsqueda «Carnaval de Barbate» no da resultados en Commons y la categoría de Barbate no tiene fotos del carnaval. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-carnaval-de-cadiz.jpg»)."
     },
     {
       "place_id": 18,
       "place_name": "Feria de Vejer de la Frontera",
-      "reason": "No hay en Wikimedia Commons imágenes de la Feria de Vejer."
+      "reason": "No hay en Wikimedia Commons imágenes de la Feria de Vejer. Revisión del 2026-12-18: sin fotos de la feria en la categoría «Vejer de la Frontera» (155 archivos) ni en sus subcategorías de cultura y eventos. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-feria-de-chiclana.jpg»)."
     },
     {
       "place_id": 19,
       "place_name": "Fiesta de San Juan",
-      "reason": "Sin imagen libre identificable de la Fiesta de San Juan en Barbate."
+      "reason": "Sin imagen libre identificable de la Fiesta de San Juan en Barbate. Revisión del 2026-12-18: la búsqueda «San Juan Barbate hoguera» no da resultados; las fotos de «Juanillo» en Commons son de otros lugares. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-hoguera-de-san-juan.jpg»)."
     },
     {
       "place_id": 20,
       "place_name": "Fiesta del Gazpacho",
-      "reason": "Existencia y fecha de la fiesta sin verificar (fase 11A). Sin imagen libre del evento."
+      "reason": "Existencia y fecha de la fiesta sin verificar (fase 11A). Sin imagen libre del evento. Revisión del 2026-12-18: la categoría «Events in Benalup-Casas Viejas» solo contiene el carnaval; no hay fotos de la fiesta. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-gazpacho-andaluz.jpg»)."
     },
     {
       "place_id": 21,
       "place_name": "Hotel Boutique V",
-      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable."
+      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable. Revisión del 2026-12-18: sin fotos del establecimiento en Wikimedia Commons. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-habitacion-hotel-tradicional.jpg»)."
     },
     {
       "place_id": 22,
       "place_name": "Camping La Rana Verde",
-      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable."
+      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable. Revisión del 2026-12-18: sin fotos del establecimiento en Wikimedia Commons. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-camping.jpg»)."
     },
     {
       "place_id": 24,
       "place_name": "Hotel Costa Luz",
-      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable."
+      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable. Revisión del 2026-12-18: las fotos «Hotel Fuerte Costa Luz» (Conil) de Commons no consta que sean de este establecimiento (la ficha lo describe como alojamiento económico); no se usan para no identificar mal el negocio. Mientras no haya una foto exacta con licencia libre, la ficha usa una imagen ilustrativa identificada como tal («commons-ilustrativa-habitacion-hotel.jpg»)."
     }
   ]
 }

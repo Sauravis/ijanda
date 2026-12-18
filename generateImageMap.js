@@ -9,8 +9,8 @@
 // También exporta «imageCredits» con los créditos de cada imagen aprobada
 // (autor, licencia, enlaces, modificaciones, lugar y usos), para que la app los
 // muestre sin duplicarlos a mano ni empaquetar las notas internas de auditoría,
-// e «imageUses», que asigna a cada uso de app_uses (portada, categorías, perfil)
-// su imagen aprobada.
+// «imageUses», que asigna a cada uso de app_uses (portada, categorías, perfil)
+// su imagen aprobada, y «placeImages», con la imagen aprobada de cada place_id.
 //
 // Uso (desde la raíz del repositorio):  node generateImageMap.js
 // Si el manifiesto tiene un error, el script se detiene sin escribir nada.
@@ -38,6 +38,7 @@ const USE_PATTERN = /^(hero|profile_banner|category:[a-z0-9-]+)$/;
 const approved = [];
 const keys = new Set();
 const uses = {};
+const places = {};
 for (const entry of manifest.images) {
     if (entry.verification_status !== 'verified') continue;
     const label = entry.file || '(sin archivo)';
@@ -68,6 +69,23 @@ for (const entry of manifest.images) {
         fail(`${label}: place_id debe ser un entero y llevar place_name.`);
     }
     if (entry.place_id == null && !entry.title) fail(`${label}: sin place_id necesita «title» para la pantalla de créditos.`);
+    // Imagen ilustrativa: no es del lugar, evento o establecimiento concreto. Debe decirlo
+    // expresamente (illustrative_note) y describir lo que muestra en realidad (subject).
+    if (entry.illustrative != null && typeof entry.illustrative !== 'boolean') fail(`${label}: «illustrative» debe ser true o false.`);
+    if (entry.illustrative) {
+        if (!/^Imagen ilustrativa, no corresponde necesariamente /.test(entry.illustrative_note || '')) {
+            fail(`${label}: una imagen ilustrativa necesita «illustrative_note» («Imagen ilustrativa, no corresponde necesariamente …»).`);
+        }
+        if (!entry.subject || !String(entry.subject).trim()) fail(`${label}: una imagen ilustrativa necesita «subject» (lo que muestra la foto).`);
+        if (entry.place_id == null) fail(`${label}: una imagen ilustrativa debe ir asociada a un place_id.`);
+        if (appUses.length) fail(`${label}: una imagen ilustrativa no puede usarse en portada, categorías ni perfil.`);
+    } else if (entry.illustrative_note) {
+        fail(`${label}: «illustrative_note» solo se admite con «illustrative»: true.`);
+    }
+    if (entry.place_id != null) {
+        if (places[entry.place_id]) fail(`${label}: el lugar ${entry.place_id} ya tiene la imagen ${places[entry.place_id]}.`);
+        places[entry.place_id] = key;
+    }
     approved.push({
         key,
         file: entry.file,
@@ -81,6 +99,9 @@ for (const entry of manifest.images) {
             place_name: entry.place_name || null,
             title: entry.title || null,
             app_uses: appUses,
+            illustrative: entry.illustrative === true,
+            illustrative_note: entry.illustrative ? entry.illustrative_note : null,
+            subject: entry.illustrative ? entry.subject : null,
         },
     });
 }
@@ -103,6 +124,12 @@ const lines = [
     '// Imagen de cada uso fijo de la app (app_uses en credits.json).',
     'export const imageUses = {',
     ...Object.keys(uses).sort().map((use) => `  ${JSON.stringify(use)}: ${JSON.stringify(uses[use])},`),
+    '};',
+    '',
+    '// Imagen aprobada de cada lugar (place_id en credits.json). La app la usa cuando',
+    '// la columna «image» del lugar está vacía en la base de datos.',
+    'export const placeImages = {',
+    ...Object.keys(places).sort((a, b) => a - b).map((id) => `  ${id}: ${JSON.stringify(places[id])},`),
     '};',
     '',
     'export default images;',

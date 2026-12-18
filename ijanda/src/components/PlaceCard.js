@@ -4,14 +4,15 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { AppText } from './ui';
 import FavoriteButton from './FavoriteButton';
 import { colors, fontFamily, radius, shadows, spacing } from '../theme';
-import { getPlaceImage } from '../utils/placeImage';
+import { getPlaceImage, getPlaceImageCredit } from '../utils/placeImage';
 
 const IMAGE_RATIO = 10 / 16; // foto apaisada 16:10
 
 /**
  * Tarjeta de lugar para listados (categoría y favoritos).
- * Solo muestra datos de la API: foto (columna image), nombre, localidad y,
- * si se indica, la categoría.
+ * Solo muestra datos de la API: foto (columna image o, si está vacía, la aprobada
+ * para el lugar en credits.json), nombre, localidad y, si se indica, la categoría.
+ * Si la foto es ilustrativa (no es de ese lugar), lo indica sobre la imagen.
  *
  * El corazón es hermano del botón principal, no hijo: así no se anidan botones
  * (no válido en web) y pulsarlo no abre la ficha.
@@ -23,9 +24,11 @@ const IMAGE_RATIO = 10 / 16; // foto apaisada 16:10
  * @param {(message: string) => void} onFavoriteError
  */
 export default function PlaceCard({ place, width, categoryLabel, onPress, onFavoriteError }) {
-    const image = getPlaceImage(place.image);
+    const image = getPlaceImage(place.image, place.id);
+    const illustrative = image ? getPlaceImageCredit(place.image, place.id)?.illustrative === true : false;
     const imageHeight = Math.round(width * IMAGE_RATIO);
-    const label = place.location ? `${place.name}, ${place.location}. Ver ficha` : `${place.name}. Ver ficha`;
+    const name = place.location ? `${place.name}, ${place.location}` : place.name;
+    const label = `${name}. ${illustrative ? 'Imagen ilustrativa. ' : ''}Ver ficha`;
 
     return (
         <View style={[styles.card, { width }]}>
@@ -49,6 +52,11 @@ export default function PlaceCard({ place, width, categoryLabel, onPress, onFavo
                             <MaterialCommunityIcons name="image-off-outline" size={40} color={colors.olive100} />
                         </View>
                     )}
+                    {illustrative ? (
+                        <View style={styles.illustrativeBadge}>
+                            <AppText style={styles.illustrativeBadgeText}>Imagen ilustrativa</AppText>
+                        </View>
+                    ) : null}
                     {categoryLabel ? (
                         <View style={styles.chip}>
                             <AppText style={styles.chipText} numberOfLines={1}>
@@ -186,6 +194,21 @@ const styles = StyleSheet.create({
     location: {
         flex: 1,
         marginLeft: spacing.xxs,
+    },
+    illustrativeBadge: {
+        position: 'absolute',
+        left: spacing.sm,
+        bottom: spacing.sm,
+        paddingHorizontal: spacing.sm,
+        paddingVertical: 2,
+        borderRadius: radius.pill,
+        backgroundColor: 'rgba(35, 38, 30, 0.72)',
+    },
+    illustrativeBadgeText: {
+        fontFamily: fontFamily.semibold,
+        fontSize: 12,
+        lineHeight: 16,
+        color: colors.textOnDark,
     },
     favorite: {
         position: 'absolute',

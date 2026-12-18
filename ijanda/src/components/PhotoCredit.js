@@ -25,12 +25,19 @@ function CreditLink({ url, label, accessibleLabel }) {
 
 /**
  * Créditos de una foto (autor, licencia, página original y modificaciones), tal como
- * figuran en assets/images/credits.json a través de assets/imageMap.js.
+ * figuran en assets/images/credits.json a través de assets/imageMap.js. Si la foto es
+ * ilustrativa (no es del lugar, evento o establecimiento concreto), lo indica primero.
  * Se usa en la ficha de cada lugar y en la pantalla «Créditos de las fotografías».
  */
 export default function PhotoCredit({ credit, label = 'Créditos de la fotografía', style }) {
     return (
         <View style={style} role="group" aria-label={label}>
+            {credit.illustrative ? (
+                // Foto genérica: se dice expresamente y se describe lo que muestra en realidad.
+                <AppText variant="bodySm" style={styles.illustrative}>
+                    {credit.illustrative_note} Muestra: {credit.subject}.
+                </AppText>
+            ) : null}
             <AppText variant="bodySm" color="textMuted">
                 Foto: {credit.author}
             </AppText>
@@ -94,5 +101,10 @@ const styles = StyleSheet.create({
     note: {
         fontSize: 13,
         lineHeight: 18,
+    },
+    illustrative: {
+        marginBottom: spacing.xs,
+        fontFamily: fontFamily.semibold,
+        color: colors.text,
     },
 });

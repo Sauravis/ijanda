@@ -101,8 +101,9 @@ export default function PlaceScreen({ route, navigation }) {
             </View>
         );
     } else {
-        const image = getPlaceImage(placeData.image); // null si la columna image es NULL o no hay archivo
-        const credit = image ? getPlaceImageCredit(placeData.image) : null;
+        // Foto de la columna image o, si está vacía, la aprobada para este lugar en credits.json; null si no hay.
+        const image = getPlaceImage(placeData.image, placeData.id);
+        const credit = image ? getPlaceImageCredit(placeData.image, placeData.id) : null;
         const categoryIcon = getCategoryPresentation(placeData.category_name).icon;
 
         content = (
@@ -115,7 +116,11 @@ export default function PlaceScreen({ route, navigation }) {
                             resizeMode="cover"
                             style={{ width, height: photoHeight }}
                             role="img"
-                            aria-label={`Fotografía de ${placeData.name}`}
+                            aria-label={
+                                credit?.illustrative
+                                    ? `Imagen ilustrativa para ${placeData.name}: ${credit.subject}`
+                                    : `Fotografía de ${placeData.name}`
+                            }
                         />
                     ) : (
                         // Mismo recurso alternativo que las tarjetas del listado.
@@ -126,6 +131,12 @@ export default function PlaceScreen({ route, navigation }) {
                             </AppText>
                         </View>
                     )}
+                    {credit?.illustrative ? (
+                        // La foto no es de este lugar: se avisa sobre la propia imagen (el detalle, en los créditos).
+                        <View style={styles.illustrativeBadge} aria-hidden>
+                            <AppText style={styles.illustrativeBadgeText}>Imagen ilustrativa</AppText>
+                        </View>
+                    ) : null}
                     <FavoriteButton
                         placeId={placeData.id}
                         placeName={placeData.name}
@@ -219,6 +230,21 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: spacing.md,
         right: spacing.md,
+    },
+    illustrativeBadge: {
+        position: 'absolute',
+        top: spacing.md,
+        left: spacing.md,
+        paddingHorizontal: spacing.sm,
+        paddingVertical: spacing.xxs,
+        borderRadius: radius.pill,
+        backgroundColor: 'rgba(35, 38, 30, 0.72)',
+    },
+    illustrativeBadgeText: {
+        fontFamily: fontFamily.semibold,
+        fontSize: 12,
+        lineHeight: 16,
+        color: colors.textOnDark,
     },
     // Hoja crema que se solapa con la foto, como en Explorar.
     sheet: {

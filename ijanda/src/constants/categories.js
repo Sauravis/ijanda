@@ -36,12 +36,12 @@ const CATEGORY_PRESENTATION = {
     gastronomia: {
         name: 'Gastronomía',
         icon: 'silverware-fork-knife',
-        image: getImageForUse('category:gastronomia'), // sin fotografía aprobada todavía: null
+        image: getImageForUse('category:gastronomia'),
     },
     fiestas: {
         name: 'Fiestas',
         icon: 'party-popper',
-        image: getImageForUse('category:fiestas'), // sin fotografía aprobada todavía: null
+        image: getImageForUse('category:fiestas'),
     },
     alojamiento: {
         name: 'Alojamiento',
