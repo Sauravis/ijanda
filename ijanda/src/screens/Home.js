@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useIsFocused } from '@react-navigation/native';
@@ -107,6 +107,19 @@ export default function Home({ navigation }) {
                             style={styles.secondaryAction}
                         />
                     </View>
+
+                    {/* Enlace discreto a los créditos (autor y licencia de las fotos), sin sesión. */}
+                    <Pressable
+                        onPress={() => navigation.navigate('PhotoCreditsScreen')}
+                        role="link"
+                        aria-label="Créditos de las fotografías"
+                        style={({ pressed }) => [styles.creditsLink, pressed && styles.creditsLinkPressed]}
+                    >
+                        <MaterialCommunityIcons name="camera-outline" size={16} color={colors.warmWhite} aria-hidden />
+                        <AppText color="warmWhite" style={styles.creditsLinkText}>
+                            Créditos de las fotografías
+                        </AppText>
+                    </Pressable>
                 </View>
             </ScrollView>
         </View>
@@ -162,5 +175,24 @@ const styles = StyleSheet.create({
     },
     secondaryAction: {
         marginTop: spacing.sm,
+    },
+    creditsLink: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'center',
+        minHeight: 44,
+        marginTop: spacing.md,
+        paddingHorizontal: spacing.sm,
+        borderRadius: radius.pill,
+    },
+    creditsLinkPressed: {
+        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    },
+    creditsLinkText: {
+        marginLeft: spacing.xxs,
+        fontFamily: fontFamily.medium,
+        fontSize: 14,
+        lineHeight: 20,
+        textDecorationLine: 'underline',
     },
 });

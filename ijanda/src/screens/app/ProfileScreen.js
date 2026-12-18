@@ -6,9 +6,10 @@ import { AppText, Button, ConfirmDialog, PhotoScrim, Screen } from '../../compon
 import { useFavorites } from '../../context/FavoriteContext';
 import { colors, fontFamily, radius, spacing } from '../../theme';
 import { MONTHS, formatDate, parseISODate } from '../../utils/dates';
+import { getImageForUse } from '../../utils/placeImage';
 
-// Foto decorativa de la cabecera: Torre del Tajo entre pinos (Barbate), ya incluida en la app.
-const BANNER_IMAGE = require('../../../assets/images/Torre del Tajo Barbate.jpg');
+// Foto decorativa de la cabecera (uso «profile_banner» en credits.json; ahora, Torre del Tajo).
+const BANNER_IMAGE = getImageForUse('profile_banner');
 const BANNER_HEIGHT = 150;
 const AVATAR_SIZE = 96;
 const CONTENT_MAX_WIDTH = 560;
@@ -75,6 +76,7 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
         }
     };
 
+    const openPhotoCredits = () => navigation.navigate('PhotoCreditsScreen');
     const openFavorites = () => navigation.navigate('FavoritesTab', { screen: 'FavoritesScreen' });
 
     const username = user?.username?.trim();
@@ -97,11 +99,13 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
             <Screen scroll padded={false} edges={['left', 'right']}>
                 {/* ---------- Cabecera con fotografía ---------- */}
                 <View style={styles.banner} aria-hidden>
-                    <Image
-                        source={BANNER_IMAGE}
-                        resizeMode="cover"
-                        style={{ width: windowWidth, height: BANNER_HEIGHT }}
-                    />
+                    {BANNER_IMAGE ? (
+                        <Image
+                            source={BANNER_IMAGE}
+                            resizeMode="cover"
+                            style={{ width: windowWidth, height: BANNER_HEIGHT }}
+                        />
+                    ) : null}
                     <PhotoScrim stops={[[0, 0.15], [0.5, 0.3], [1, 0.65]]} />
                 </View>
 
@@ -182,6 +186,25 @@ export default function ProfileScreen({ navigation, setIsLoggedIn }) {
 
                     {!loading ? (
                         <>
+                            <SectionTitle>Sobre iJanda</SectionTitle>
+                            <Pressable
+                                onPress={openPhotoCredits}
+                                role="button"
+                                aria-label="Créditos de las fotografías: autores y licencias de las imágenes. Ver créditos"
+                                style={({ pressed }) => [styles.card, styles.activityRow, pressed && styles.rowPressed]}
+                            >
+                                <View style={styles.infoIcon} aria-hidden>
+                                    <MaterialCommunityIcons name="camera-outline" size={20} color={colors.primary} />
+                                </View>
+                                <View style={styles.infoText}>
+                                    <AppText variant="label">Créditos de las fotografías</AppText>
+                                    <AppText variant="bodySm" color="textMuted">
+                                        Autores y licencias de las imágenes
+                                    </AppText>
+                                </View>
+                                <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textMuted} aria-hidden />
+                            </Pressable>
+
                             <SectionTitle>Sesión</SectionTitle>
                             <Button
                                 title="Cerrar sesión"

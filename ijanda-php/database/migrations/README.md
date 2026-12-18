@@ -11,6 +11,9 @@ Cambios de estructura y de datos de la base de datos `ijanda` (MySQL 8.0.16 o su
 | 003 | `003_events_model.up.sql` | `003_events_model.down.sql` | Nuevo modelo de `events`: `date` pasa a `start_date` y se añaden fecha de fin, horarios, ubicación en texto, precio, enlace, estado, fuente y serie. La ubicación es opcional. |
 | 004 | `004_remove_demo_events.up.sql` | `004_remove_demo_events.down.sql` | Retira los tres eventos ficticios de demostración (id 1, 2 y 3). La bajada los vuelve a insertar con sus valores originales. |
 | 005 | `005_events_navidad_2026.up.sql` | `005_events_navidad_2026.down.sql` | Inserta 12 eventos reales de Navidad 2026-2027 de Barbate y Vejer de la Frontera (18/12/2026 – 03/01/2027), cada uno con la URL oficial donde se comprobó en `source`. Es idempotente. La bajada borra solo esas filas, y solo si no se han editado. |
+| 006 | `006_clean_place_locations.up.sql` | `006_clean_place_locations.down.sql` | Quita las notas internas que se mostraban en `location` de los lugares 12 (queda «Tarifa») y 22 (queda «Chiclana de la Frontera»). No cambia municipios. La bajada restaura los textos anteriores. |
+| 007 | `007_withdraw_place_images.up.sql` | `007_withdraw_place_images.down.sql` | Retira la imagen (`image = NULL`) de los lugares 13, 14, 16, 17 y 18 por problemas de derechos, marca de agua o contenido caducado; la app muestra el fondo alternativo. No borra ni mueve archivos. La bajada vuelve a asignar las imágenes. Inventario de créditos en `ijanda/assets/images/credits.json`. |
+| 008 | `008_approved_place_images.up.sql` | `008_approved_place_images.down.sql` | Solo la columna `image` de 19 lugares: 11 pasan a fotografías de Wikimedia Commons con autor y licencia verificados, y 8 quedan sin imagen (`NULL`) hasta tener una aprobada. No borra archivos. La bajada restaura los valores anteriores. Requiere 007. |
 
 La 002 no tiene bajada: para deshacerla, restaura la copia de seguridad de `places`, o pon a `NULL` las cuatro columnas geográficas de esos seis lugares.
 
@@ -24,7 +27,7 @@ mysql --default-character-set=utf8mb4 -u <usuario> -p < ../database_schema.sql
 
 `database_schema.sql` ya contiene la estructura de 001 (columnas geográficas de `places`) y de 003 (modelo de `events`). Inserta los datos de demostración de usuarios, categorías, lugares y favoritos, y deja `events` vacía: ya no incluye los eventos ficticios que retira 004.
 
-- **No apliques 001, 003 ni 004.** No hacen falta, y 001 y 003 fallarían porque esas columnas ya existen.
+- **No apliques 001, 003, 004, 006, 007 ni 008.** No hacen falta, y 001 y 003 fallarían porque esas columnas ya existen. El esquema ya incluye las ubicaciones limpias de 006 y las imágenes de 007 y 008.
 - **002 (opcional):** el esquema no incluye las coordenadas. Para que los seis lugares verificados aparezcan en el mapa, ejecuta después `002_place_coordinates_data.sql`.
 - **005 (opcional):** el esquema no incluye eventos. Para cargar los eventos reales de Navidad 2026-2027, ejecuta después `005_events_navidad_2026.up.sql`. Pasadas sus fechas, la app los muestra en «Eventos anteriores».
 
@@ -39,6 +42,9 @@ mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 002_place_coordin
 mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 003_events_model.up.sql
 mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 004_remove_demo_events.up.sql
 mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 005_events_navidad_2026.up.sql
+mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 006_clean_place_locations.up.sql
+mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 007_withdraw_place_images.up.sql
+mysql --default-character-set=utf8mb4 -u <usuario> -p ijanda < 008_approved_place_images.up.sql
 ```
 
 Cómo saber cuáles faltan:
@@ -50,8 +56,11 @@ Cómo saber cuáles faltan:
 | `events` tiene `start_date` (y no `date`) | 003 |
 | `events` ya no tiene los eventos ficticios de id 1, 2 y 3 | 004 |
 | `events` tiene filas con `source` en `barbate.es` o `turismovejer.es` («Poblado Navideño», «Tertulia flamenca»…) | 005 |
+| la `location` de los lugares 12 y 22 ya no contiene notas entre paréntesis | 006 |
+| los lugares 13, 14, 16, 17 y 18 tienen `image` NULL | 007 |
+| las imágenes de `places` empiezan por `commons-` o son NULL | 008 |
 
-Para revertir, ejecuta las bajadas en orden inverso: 005, luego 004, luego 003, luego 001.
+Para revertir, ejecuta las bajadas en orden inverso: 008, luego 007, luego 006, luego 005, luego 004, luego 003, luego 001.
 
 ## Normas
 
@@ -59,4 +68,5 @@ Para revertir, ejecuta las bajadas en orden inverso: 005, luego 004, luego 003, 
 - **Cliente en `utf8mb4`** (`--default-character-set=utf8mb4`). Los datos llevan tildes y las migraciones de datos comparan textos en binario.
 - **Las migraciones de datos comprueban lo que tocan.** No dependen solo del `id`: comprueban también nombre, fecha u otros valores, y no sobrescriben datos que hayan cambiado.
 - **Sin datos inventados.** Los eventos reales se incorporan en migraciones de datos (como 005), una fila por edición y con fuente verificable (columna `source`): la página oficial concreta donde consta el evento. Lo que la fuente no publica (precio, hora de fin, descripción) se queda en `NULL`, y se excluyen los eventos aplazados sin nueva fecha o con datos contradictorios entre fuentes. Por ahora `source` admite `NULL`; se hará obligatoria cuando todos los eventos tengan fuente.
+- **Imágenes solo con licencia verificada.** Una imagen nueva se registra primero en `ijanda/assets/images/credits.json` (autor, licencia, URL de origen, `verification_status: "verified"`); después se ejecuta `node generateImageMap.js` desde la raíz del repositorio y, por último, se asigna en `places.image` con una migración. Las imágenes que no están aprobadas en el manifiesto no entran en la app.
 - **Archivos ya aplicados.** Si hace falta un cambio sobre una migración ya ejecutada, crea una migración nueva en lugar de editar la antigua.

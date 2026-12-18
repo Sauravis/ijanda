@@ -1,42 +1,52 @@
 // Presentación de las categorías que devuelve la API (/categories).
 // No define categorías: solo asigna icono y foto a las que ya existen en la base de datos.
 //
-// Las fotos son de lugares reales de La Janda que ya estaban en assets/images
-// (las de assets/category miden 200×200 px y se verían pixeladas en tarjetas grandes).
+// Las fotos salen del mapa de imágenes aprobadas (assets/images/credits.json →
+// assets/imageMap.js): solo fotografías de La Janda con autor y licencia verificados.
+// Qué foto va en cada sitio lo decide app_uses en credits.json («hero», «category:<clave>»).
+// Si una categoría no tiene foto aprobada, la tarjeta muestra el fondo oliva con su icono.
+import { getImageForUse } from '../utils/placeImage';
 
 export const HERO_IMAGE = {
-    source: require('../../assets/images/Playa Los Caños 2 Barbate.jpg'),
-    label: 'Faro de Trafalgar al atardecer, desde la playa de Los Caños de Meca (Barbate)',
-    aspectRatio: 2438 / 1625,
-    // Punto de interés (0–1): el faro está a la derecha. Se usa para recortar sin cortarlo.
-    focalX: 0.78,
-    focalY: 0.5,
+    // Si se cambia la foto de «hero» en credits.json, revisar también label, aspectRatio y foco.
+    source: getImageForUse('hero'),
+    label: 'Faro de Trafalgar entre las dunas, en Zahora (Barbate)',
+    aspectRatio: 1280 / 853,
+    // Punto de interés (0–1): el faro, algo a la derecha del centro. Se usa para recortar sin cortarlo.
+    focalX: 0.53,
+    focalY: 0.55,
 };
 
 const CATEGORY_PRESENTATION = {
     senderos: {
+        name: 'Senderos',
         icon: 'hiking',
-        image: require('../../assets/images/Sendero de Roche Conil de la Frontera 2.jpg'),
+        image: getImageForUse('category:senderos'),
     },
     playas: {
+        name: 'Playas',
         icon: 'beach',
-        image: require('../../assets/images/Playa el Palmar 1 Vejer.jpg'),
+        image: getImageForUse('category:playas'),
     },
     monumentos: {
+        name: 'Monumentos',
         icon: 'castle',
-        image: require('../../assets/images/Castillo de Medina Sidonia.jpg'),
+        image: getImageForUse('category:monumentos'),
     },
     gastronomia: {
+        name: 'Gastronomía',
         icon: 'silverware-fork-knife',
-        image: require('../../assets/images/Degustación de dulces artesanos Medina Sidonia 2.jpg'),
+        image: getImageForUse('category:gastronomia'), // sin fotografía aprobada todavía: null
     },
     fiestas: {
+        name: 'Fiestas',
         icon: 'party-popper',
-        image: require('../../assets/images/Feria Vejer de la frontera 2.jpg'),
+        image: getImageForUse('category:fiestas'), // sin fotografía aprobada todavía: null
     },
     alojamiento: {
+        name: 'Alojamiento',
         icon: 'bed-outline',
-        image: require('../../assets/images/El Palomar de la Breña Barbate 2.jpg'),
+        image: getImageForUse('category:alojamiento'),
     },
 };
 
@@ -54,4 +64,9 @@ const normalize = (name = '') =>
 
 export function getCategoryPresentation(name) {
     return CATEGORY_PRESENTATION[normalize(name)] ?? FALLBACK;
+}
+
+/** Nombre visible de una categoría a partir de su clave («gastronomia» → «Gastronomía»). */
+export function getCategoryNameByKey(key) {
+    return CATEGORY_PRESENTATION[key]?.name ?? key;
 }

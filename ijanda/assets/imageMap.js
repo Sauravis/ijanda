@@ -1,52 +1,46 @@
-// Archivo generado automáticamente por generateImageMap.js
+// Archivo generado automáticamente por generateImageMap.js a partir de
+// assets/images/credits.json: solo imágenes con licencia y autor verificados.
+// No editar a mano.
 
 const images = {
-  "Acueducto_Romano_de_Santa_Lucia_Vejer_2": require('./images/Acueducto Romano de Santa Lucia Vejer 2.jpg'),
-  "Acueducto_Romano_de_Santa_Lucia_Vejer": require('./images/Acueducto Romano de Santa Lucia Vejer.jpg'),
-  "Camping_La_Rana_verde,_Chiclana_2": require('./images/Camping La Rana verde, Chiclana 2.jpg'),
-  "Camping_La_Rana_verde,_Chiclana": require('./images/Camping La Rana verde, Chiclana.jpg'),
-  "Carnaval_de_Barbate_2": require('./images/Carnaval de Barbate 2.jpeg'),
-  "Carnaval_de_Barbate": require('./images/Carnaval de Barbate.jpg'),
-  "Castillo_de_Medina_Sidonia_2": require('./images/Castillo de Medina Sidonia 2.jpg'),
-  "Castillo_de_Medina_Sidonia": require('./images/Castillo de Medina Sidonia.jpg'),
-  "Degustación_de_dulces_artesanos_Medina_Sidonia_2": require('./images/Degustación de dulces artesanos Medina Sidonia 2.jpg'),
-  "Degustación_de_dulces_artesanos_Medina_Sidonia": require('./images/Degustación de dulces artesanos Medina Sidonia.jpg'),
-  "El_Palomar_de_la_Breña_Barbate_2": require('./images/El Palomar de la Breña Barbate 2.jpg'),
-  "El_Palomar_de_la_Breña_Barbate": require('./images/El Palomar de la Breña Barbate.jpg'),
-  "Feria_Vejer_de_la_frontera_2": require('./images/Feria Vejer de la frontera 2.jpg'),
-  "Feria_Vejer_de_la_frontera": require('./images/Feria Vejer de la frontera.jpg'),
-  "Feria_del_Retinto_Zahara_de_los_atunes_2": require('./images/Feria del Retinto Zahara de los atunes 2.jpg'),
-  "Feria_del_Retinto_Zahara_de_los_atunes": require('./images/Feria del Retinto Zahara de los atunes.jpg'),
-  "Fiesta_del_Gazpacho_Benalup": require('./images/Fiesta del Gazpacho Benalup.jpg'),
-  "Hotel_Boutique_V_Vejer_de_la_frontera_2": require('./images/Hotel Boutique V Vejer de la frontera 2.jpg'),
-  "Hotel_Boutique_V_Vejer_de_la_frontera": require('./images/Hotel Boutique V Vejer de la frontera.jpg'),
-  "Hotel_Costa_Luz_Conil_de_la_frontera_2": require('./images/Hotel Costa Luz Conil de la frontera 2.jpg'),
-  "Hotel_Costa_Luz_Conil_de_la_frontera": require('./images/Hotel Costa Luz Conil de la frontera.jpg'),
-  "Iglesia_de_San_Mateo_Tarifa_2": require('./images/Iglesia de San Mateo Tarifa 2.jpg'),
-  "Iglesia_de_San_Mateo_Tarifa": require('./images/Iglesia de San Mateo Tarifa.jpg'),
-  "Playa_Bolonia_2_Tarifa": require('./images/Playa Bolonia 2 Tarifa.jpg'),
-  "Playa_Los_Caños_1_Barbate": require('./images/Playa Los Caños 1 Barbate.jpg'),
-  "Playa_Los_Caños_2_Barbate": require('./images/Playa Los Caños 2 Barbate.jpg'),
-  "Playa_el_Carmen_1_Barbate": require('./images/Playa el Carmen 1 Barbate.jpg'),
-  "Playa_el_Carmen_2_Barbate": require('./images/Playa el Carmen 2 Barbate.jpg'),
-  "Playa_el_Palmar_1_Vejer": require('./images/Playa el Palmar 1 Vejer.jpg'),
-  "Playa_el_Palmar_2_Vejer": require('./images/Playa el Palmar 2 Vejer.jpg'),
-  "Ruta_del_Atún_2_Zahara_de_los_atunes": require('./images/Ruta del Atún 2 Zahara de los atunes.jpg'),
-  "Ruta_del_Atún,_Zahara_de_los_atunes": require('./images/Ruta del Atún, Zahara de los atunes.png'),
-  "San_Juan_2": require('./images/San Juan 2.jpeg'),
-  "San_Juan": require('./images/San Juan.jpg'),
-  "Sendero_Marismas_de_Barbate_2": require('./images/Sendero Marismas de Barbate 2.jpg'),
-  "Sendero_Marismas_de_Barbate": require('./images/Sendero Marismas de Barbate.jpg'),
-  "Sendero_Torre_del_Tajo_Barbate_2": require('./images/Sendero Torre del Tajo Barbate 2.jpg'),
-  "Sendero_Torre_del_Tajo_Barbate": require('./images/Sendero Torre del Tajo Barbate.jpg'),
-  "Sendero_de_Roche_Conil_de_la_Frontera_2": require('./images/Sendero de Roche Conil de la Frontera 2.jpg'),
-  "Sendero_de_Roche_Conil_de_la_Frontera": require('./images/Sendero de Roche Conil de la Frontera.jpg'),
-  "Tombolo_de_Trafalgar_Zahora_2": require('./images/Tombolo de Trafalgar Zahora 2.jpg'),
-  "Tombolo_de_Trafalgar_Zahora": require('./images/Tombolo de Trafalgar Zahora.jpg'),
-  "Torre_del_Tajo_Barbate_2": require('./images/Torre del Tajo Barbate 2.jpg'),
-  "Torre_del_Tajo_Barbate": require('./images/Torre del Tajo Barbate.jpg'),
-  "Visita_a_Bodegas_Vejer_de_la_Frontera_2": require('./images/Visita a Bodegas Vejer de la Frontera 2.jpg'),
-  "Visita_a_Bodegas_Vejer_de_la_frontera": require('./images/Visita a Bodegas Vejer de la frontera.jpeg'),
+  "commons-calas-de-roche-conil": require("./images/commons-calas-de-roche-conil.jpg"),
+  "commons-castillo-de-medina-sidonia": require("./images/commons-castillo-de-medina-sidonia.jpg"),
+  "commons-duna-de-bolonia": require("./images/commons-duna-de-bolonia.jpg"),
+  "commons-faro-de-trafalgar-zahora": require("./images/commons-faro-de-trafalgar-zahora.jpg"),
+  "commons-iglesia-de-san-mateo-tarifa": require("./images/commons-iglesia-de-san-mateo-tarifa.jpg"),
+  "commons-marismas-del-barbate": require("./images/commons-marismas-del-barbate.jpg"),
+  "commons-palomar-de-la-brena": require("./images/commons-palomar-de-la-brena.jpg"),
+  "commons-parque-natural-la-brena-torre-del-tajo": require("./images/commons-parque-natural-la-brena-torre-del-tajo.jpg"),
+  "commons-playa-de-el-palmar-pasarela": require("./images/commons-playa-de-el-palmar-pasarela.jpg"),
+  "commons-playa-del-pirata-canos-de-meca": require("./images/commons-playa-del-pirata-canos-de-meca.jpg"),
+  "commons-tombolo-de-trafalgar": require("./images/commons-tombolo-de-trafalgar.jpg"),
+  "commons-torre-del-tajo-barbate": require("./images/commons-torre-del-tajo-barbate.jpg"),
+};
+
+// Créditos de cada imagen (misma clave que «images»).
+export const imageCredits = {
+  "commons-calas-de-roche-conil": {"author":"PEPE GADEIRAS","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:Calas_de_Roche,_Costa_de_la_Luz,_Conil.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 5085 × 3390 px). Sin otros cambios.","place_id":1,"place_name":"Sendero Cala de Roche","title":null,"app_uses":["category:senderos"]},
+  "commons-castillo-de-medina-sidonia": {"author":"Américo Toledano","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:Castillo_de_Medina_Sidonia_-_003.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 5891 × 3927 px). Sin otros cambios.","place_id":9,"place_name":"Castillo de Medina Sidonia","title":null,"app_uses":["category:monumentos"]},
+  "commons-duna-de-bolonia": {"author":"Carlos ZGZ from Paris, France","license":"CC0","license_url":"http://creativecommons.org/publicdomain/zero/1.0/deed.en","source_url":"https://commons.wikimedia.org/wiki/File:Duna_de_Bolonia,_Cadiz_(Spain)_(17236644491).jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 857 px (original 3872 × 2592 px). Sin otros cambios.","place_id":7,"place_name":"Playa de Bolonia","title":null,"app_uses":[]},
+  "commons-faro-de-trafalgar-zahora": {"author":"Diego Delso","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:Faro_del_cabo_de_Trafalgar,_Zahora,_C%C3%A1diz,_Espa%C3%B1a,_2015-12-09,_DD_02.JPG","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 8541 × 5694 px). Sin otros cambios.","place_id":null,"place_name":null,"title":"Faro de Trafalgar","app_uses":["hero"]},
+  "commons-iglesia-de-san-mateo-tarifa": {"author":"Olivier Bruchez from Lausanne, Switzerland","license":"CC BY-SA 2.0","license_url":"https://creativecommons.org/licenses/by-sa/2.0","source_url":"https://commons.wikimedia.org/wiki/File:Iglesia_de_San_Mateo,_Tarifa.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 3648 × 2736 px). Sin otros cambios.","place_id":12,"place_name":"Iglesia de San Mateo","title":null,"app_uses":[]},
+  "commons-marismas-del-barbate": {"author":"El Pantera","license":"CC BY-SA 2.5","license_url":"https://creativecommons.org/licenses/by-sa/2.5","source_url":"https://commons.wikimedia.org/wiki/File:PNMarismasBarbate-p1020270.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2560 × 1920 px). Sin otros cambios.","place_id":4,"place_name":"Ruta por las Marismas de Barbate","title":null,"app_uses":[]},
+  "commons-palomar-de-la-brena": {"author":"El Pantera","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:Palomar_de_la_Bre%C3%B1a_-_P1220644.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2560 × 1920 px). Sin otros cambios.","place_id":23,"place_name":"Alojamiento El Palomar de La Breña","title":null,"app_uses":["category:alojamiento"]},
+  "commons-parque-natural-la-brena-torre-del-tajo": {"author":"Sendeante","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:Parque_Natural_de_La_Bre%C3%B1a_14.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 720 px (original 1600 × 900 px). Sin otros cambios.","place_id":2,"place_name":"Sendero de la Torre del Tajo","title":null,"app_uses":[]},
+  "commons-playa-de-el-palmar-pasarela": {"author":"Dekonil","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:Playa_del_palmar.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 852 px (original 1936 × 1288 px). Sin otros cambios.","place_id":5,"place_name":"Playa de El Palmar","title":null,"app_uses":["category:playas"]},
+  "commons-playa-del-pirata-canos-de-meca": {"author":"Jaisaca","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:3_Playa_de_el_Pirata_Canos_de_Meca.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 729 px (original 1500 × 854 px). Sin otros cambios.","place_id":6,"place_name":"Playa de Los Caños de Meca","title":null,"app_uses":[]},
+  "commons-tombolo-de-trafalgar": {"author":"Karton82","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:TomboloTrafalgar.JPG","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2592 × 1944 px). Sin otros cambios.","place_id":3,"place_name":"Ruta Tómbolo de Trafalgar","title":null,"app_uses":[]},
+  "commons-torre-del-tajo-barbate": {"author":"Francisco de Asís Alfaro Fernández","license":"CC BY-SA 4.0","license_url":"https://creativecommons.org/licenses/by-sa/4.0","source_url":"https://commons.wikimedia.org/wiki/File:Torre_del_Tajo._Barbate._02.jpg","modifications":"Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 3229 × 2153 px). Sin otros cambios.","place_id":11,"place_name":"Torre del Tajo","title":null,"app_uses":["profile_banner"]},
+};
+
+// Imagen de cada uso fijo de la app (app_uses en credits.json).
+export const imageUses = {
+  "category:alojamiento": "commons-palomar-de-la-brena",
+  "category:monumentos": "commons-castillo-de-medina-sidonia",
+  "category:playas": "commons-playa-de-el-palmar-pasarela",
+  "category:senderos": "commons-calas-de-roche-conil",
+  "hero": "commons-faro-de-trafalgar-zahora",
+  "profile_banner": "commons-torre-del-tajo-barbate",
 };
 
 export default images;

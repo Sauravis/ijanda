@@ -3,9 +3,10 @@ import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { place as getPlace } from '../../services/placeService';
 import FavoriteButton from '../../components/FavoriteButton';
+import PhotoCredit from '../../components/PhotoCredit';
 import { AppText, Button, Notice, Screen } from '../../components/ui';
 import { colors, fontFamily, radius, spacing } from '../../theme';
-import { getPlaceImage } from '../../utils/placeImage';
+import { getPlaceImage, getPlaceImageCredit } from '../../utils/placeImage';
 import { getCategoryPresentation } from '../../constants/categories';
 
 const CONTENT_MAX_WIDTH = 720;
@@ -101,6 +102,7 @@ export default function PlaceScreen({ route, navigation }) {
         );
     } else {
         const image = getPlaceImage(placeData.image); // null si la columna image es NULL o no hay archivo
+        const credit = image ? getPlaceImageCredit(placeData.image) : null;
         const categoryIcon = getCategoryPresentation(placeData.category_name).icon;
 
         content = (
@@ -169,6 +171,8 @@ export default function PlaceScreen({ route, navigation }) {
                                 </AppText>
                             </View>
                         ) : null}
+
+                        {credit ? <PhotoCredit credit={credit} style={styles.credit} /> : null}
                     </View>
                 </View>
             </>
@@ -274,6 +278,14 @@ const styles = StyleSheet.create({
     description: {
         lineHeight: 26,
         maxWidth: 640, // ~70 caracteres por línea: lectura cómoda en pantallas anchas
+    },
+    // Créditos de la foto: discretos, al final de la ficha.
+    credit: {
+        marginTop: spacing.xl,
+        paddingTop: spacing.md,
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+        maxWidth: 640,
     },
     messageWrap: {
         paddingTop: spacing.xl,

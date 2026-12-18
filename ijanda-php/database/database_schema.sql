@@ -116,168 +116,168 @@ VALUES (
         'Sendero Cala de Roche',
         'Travesía que inicia en el Faro de Roche, pasando por acantilados y calas escondidas, ofreciendo vistas del puerto pesquero de Conil y la Cala del Aceite.',
         'Conil de la Frontera',
-        'Sendero de Roche Conil de la Frontera 2.jpg',
+        'commons-calas-de-roche-conil.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         1
     ),
     (
         'Sendero de la Torre del Tajo',
         'Ruta circular que atraviesa un frondoso pinar sobre los acantilados de Barbate hasta llegar a la Torre del Tajo, una torre vigía del siglo XVI con impresionantes vistas del océano Atlántico. Ideal para los amantes de la naturaleza y la historia, con miradores, vegetación autóctona y paneles informativos.',
         'Parque Natural de la Breña y Marismas del Barbate (Barbate, Cádiz)',
-        'Sendero Torre del Tajo Barbate 2.jpg',
+        'commons-parque-natural-la-brena-torre-del-tajo.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         1
     ),
     (
         'Ruta Tómbolo de Trafalgar',
         'Una ruta sencilla y muy pintoresca que bordea la costa desde la tranquila playa de Zahora hasta el histórico Tómbolo de Trafalgar, donde se encuentra el Faro de Trafalgar. El sendero combina tramos de arena y pasarelas de madera, con espectaculares vistas del mar y ocasional avistamiento de aves marinas.',
         'Zahora (Barbate), Cádiz',
-        'Tombolo de Trafalgar Zahora 2.jpg',
+        'commons-tombolo-de-trafalgar.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         1
     ),
     (
         'Ruta por las Marismas de Barbate',
         'Sendero semicircular de aproximadamente 11 km que atraviesa las marismas de Barbate, un área crucial para la migración de aves, ofreciendo una experiencia única de biodiversidad.',
         'Parque Natural de La Breña y Marismas del Barbate',
-        'Sendero Marismas de Barbate 2.jpg',
+        'commons-marismas-del-barbate.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         1
     ),
     (
         'Playa de El Palmar',
         'Extensa playa de arena fina y dorada, muy apreciada por surfistas y amantes de la naturaleza. Ofrece puestas de sol espectaculares y un ambiente relajado, ideal para caminatas junto al mar.',
         'Vejer de la Frontera',
-        'Playa el Palmar 1 Vejer.jpg',
+        'commons-playa-de-el-palmar-pasarela.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         2
     ),
     (
         'Playa de Los Caños de Meca',
         'Famosa por sus acantilados, aguas cristalinas y ambiente bohemio. Punto de encuentro de senderistas y bañistas, conecta con rutas hacia el Faro de Trafalgar y el Parque Natural de La Breña.',
         'Barbate',
-        'Playa Los Caños 2 Barbate.jpg',
+        'commons-playa-del-pirata-canos-de-meca.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         2
     ),
     (
         'Playa de Bolonia',
         'Playa salvaje y extensa con vistas a África, famosa por su duna móvil y las ruinas romanas de Baelo Claudia. Espacio natural de gran valor paisajístico, ideal para quienes buscan historia, naturaleza y tranquilidad en un solo lugar.',
         'Tarifa',
-        'Playa Bolonia 2 Tarifa.jpg',
+        'commons-duna-de-bolonia.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         2
     ),
     (
         'Playa del Carmen',
         'Playa urbana situada en pleno núcleo de Barbate, con fácil acceso y todos los servicios. Ideal para familias, combina el encanto de un paseo marítimo activo con la cercanía al Parque Natural de La Breña.',
         'Barbate',
-        'Playa el Carmen 2 Barbate.jpg',
+        NULL, -- sin imagen aprobada (migración 008)
         2
     ),
     (
         'Castillo de Medina Sidonia',
         'Restos del castillo medieval sobre el cerro más alto de la ciudad, con vistas impresionantes y una gran carga histórica.',
         'Medina Sidonia',
-        'Castillo de Medina Sidonia.jpg',
+        'commons-castillo-de-medina-sidonia.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         3
     ),
     (
         'Acueducto romano de Santa Lucía',
         'Antiguo acueducto romano que abastecía agua a la zona. Todavía se conservan varios tramos en buen estado.',
         'Vejer de la Frontera',
-        'Acueducto Romano de Santa Lucia Vejer.jpg',
+        NULL, -- sin imagen aprobada (migración 008)
         3
     ),
     (
         'Torre del Tajo',
         'Torre vigía del siglo XVI con vistas espectaculares a los acantilados y al océano Atlántico.',
         'Parque Natural de La Breña, Barbate',
-        'Torre del Tajo Barbate.jpg',
+        'commons-torre-del-tajo-barbate.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         3
     ),
     (
         'Iglesia de San Mateo',
         'Templo gótico renacentista del siglo XVI, una joya del patrimonio religioso andaluz.',
-        'Tarifa (próxima a La Janda, si decides ampliar)',
-        'Iglesia de San Mateo Tarifa.jpg',
+        'Tarifa',
+        'commons-iglesia-de-san-mateo-tarifa.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         3
     ),
     (
         'Ruta del Atún Rojo de Almadraba',
         'Actividades y degustaciones centradas en el atún rojo capturado con el tradicional arte de la almadraba. Incluye show-cookings, tapas innovadoras y visitas guiadas a almadrabas.',
         'Barbate, Zahara de los Atunes, Conil',
-        'Ruta del Atún, Zahara de los atunes.jpg',
+        NULL, -- imagen retirada (migración 007)
         4
     ),
     (
         'Feria del Retinto',
         'Evento dedicado a la carne de vaca retinta, autóctona de la zona. Se pueden degustar distintos platos en bares y restaurantes.',
         'Zahara de los Atunes',
-        'Feria del Retinto Zahara de los atunes.jpg',
+        NULL, -- imagen retirada (migración 007)
         4
     ),
     (
         'Degustación de dulces artesanos de Medina Sidonia',
         'Visita a obradores tradicionales para probar amarguillos, tortas pardas y alfajores, elaborados con recetas centenarias.',
         'Medina Sidonia',
-        'Degustación de dulces artesanos Medina Sidonia 2.jpg',
+        NULL, -- sin imagen aprobada (migración 008)
         4
     ),
     (
         'Visita a bodegas y queserías locales',
         'Catas de vinos y quesos gaditanos, con opción de comprar productos directamente de los productores.',
         'Entre Vejer, La Muela y Alcalá de los Gazules',
-        'Visita a Bodegas Vejer de la frontera.jpg',
+        NULL, -- imagen retirada (migración 007)
         4
     ),
     (
         'Carnaval de Barbate',
         'Uno de los carnavales más divertidos de la comarca, con pasacalles, chirigotas, concursos de disfraces y actividades para niños.',
         'Barbate',
-        'Carnaval de Barbate 2.jpg',
+        NULL, -- imagen retirada (migración 007)
         5
     ),
     (
         'Feria de Vejer de la Frontera',
         'Feria local con casetas, actuaciones flamencas, caballos y atracciones. Uno de los eventos más esperados por los vecinos.',
         'Vejer de la Frontera',
-        'Feria Vejer de la frontera.jpg',
+        NULL, -- imagen retirada (migración 007)
         5
     ),
     (
         'Fiesta de San Juan',
         'Noche mágica con hogueras en la playa, música y quema de los “Juanillos”. Una de las fiestas más esperadas del verano.',
         'Barbate',
-        'San Juan.jpg',
+        NULL, -- sin imagen aprobada (migración 008)
         5
     ),
     (
         'Fiesta del Gazpacho',
         'Fiesta gastronómica que celebra uno de los platos típicos de la zona. Degustación gratuita de gazpacho, música y eventos populares.',
         'Benalup-Casas Viejas',
-        'Fiesta del Gazpacho Benalup.jpg',
+        NULL, -- sin imagen aprobada (migración 008)
         5
     ),
     (
         'Hotel Boutique V',
         'Situado en el casco antiguo, con vistas espectaculares, decoración tradicional andaluza y servicios de lujo.',
         'Vejer de la Frontera',
-        'Hotel Boutique V Vejer de la frontera.jpg',
+        NULL, -- sin imagen aprobada (migración 008)
         6
     ),
     (
         'Camping La Rana Verde',
         'Alojamiento familiar con bungalows, piscina y actividades al aire libre, cerca de la playa de La Barrosa.',
-        'Chiclana de la Frontera (próximo a la comarca, puede incluirse si amplías)',
-        'Camping La Rana verde, Chiclana.jpg',
+        'Chiclana de la Frontera',
+        NULL, -- sin imagen aprobada (migración 008)
         6
     ),
     (
         'Alojamiento El Palomar de La Breña',
         'Antigua hacienda andaluza rehabilitada, situada entre pinares, perfecta para el turismo rural.',
         'Barbate (San Ambrosio)',
-        'El Palomar de la Breña Barbate.jpg',
+        'commons-palomar-de-la-brena.jpg', -- Wikimedia Commons (ver assets/images/credits.json)
         6
     ),
     (
         'Hotel Costa Luz',
         'Alojamiento económico a pocos metros de la playa, perfecto para escapadas de fin de semana.',
         'Conil de la frontera',
-        'Hotel Costa Luz Conil de la frontera 2.jpg',
+        NULL, -- sin imagen aprobada (migración 008)
         6
     );
 

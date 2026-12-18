@@ -1,0 +1,618 @@
+{
+  "description": "Manifiesto de imágenes de lugares de iJanda. Solo las entradas de «images» con verification_status «verified» se incluyen en la app (generateImageMap.js). No contiene autores, licencias ni fuentes supuestos.",
+  "last_reviewed": "2026-12-18",
+  "verification_status_values": {
+    "verified": "Autor, licencia y origen comprobados en la fuente. Se incluye en la app.",
+    "unverified": "Sin autor, licencia ni origen demostrables. No se incluye en la app.",
+    "withdrawn": "Retirada por derechos, marca de agua o contenido inadecuado o caducado. No se incluye en la app."
+  },
+  "app_use_values": {
+    "hero": "Foto de portada: inicio sin sesión, iniciar sesión / crear cuenta y cabecera de Explorar.",
+    "category:<clave>": "Tarjeta de la categoría en Explorar (clave sin tildes en minúsculas, p. ej. category:senderos).",
+    "profile_banner": "Cabecera de la pantalla Perfil.",
+    "(place_id)": "Además, toda imagen con place_id se usa en la ficha de ese lugar y en su tarjeta en listados, búsqueda y favoritos."
+  },
+  "notes": [
+    "Las licencias CC BY y CC BY-SA exigen atribución: autor, licencia y enlace a la fuente (campos attribution, license_url y source_url).",
+    "Los archivos de «retired» se conservan en disco, pero no se empaquetan en la app.",
+    "Las cadenas «Copyright Hewlett-Packard», «Adobe» o «International Color Consortium» de algunos archivos antiguos pertenecen a perfiles de color, no a la autoría de la foto.",
+    "app_uses decide qué foto aprobada aparece en portada, categorías y perfil (cada uso, en una sola imagen). La app la obtiene con getImageForUse() y la pantalla «Créditos de las fotografías» lista los usos."
+  ],
+  "images": [
+    {
+      "file": "commons-calas-de-roche-conil.jpg",
+      "place_id": 1,
+      "place_name": "Sendero Cala de Roche",
+      "app_uses": [
+        "category:senderos"
+      ],
+      "author": "PEPE GADEIRAS",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Calas_de_Roche,_Costa_de_la_Luz,_Conil.jpg",
+      "source_title": "File:Calas de Roche, Costa de la Luz, Conil.jpg",
+      "attribution": "PEPE GADEIRAS · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 5085 × 3390 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-parque-natural-la-brena-torre-del-tajo.jpg",
+      "place_id": 2,
+      "place_name": "Sendero de la Torre del Tajo",
+      "app_uses": [],
+      "author": "Sendeante",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Parque_Natural_de_La_Bre%C3%B1a_14.jpg",
+      "source_title": "File:Parque Natural de La Breña 14.jpg",
+      "attribution": "Sendeante · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 720 px (original 1600 × 900 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-tombolo-de-trafalgar.jpg",
+      "place_id": 3,
+      "place_name": "Ruta Tómbolo de Trafalgar",
+      "app_uses": [],
+      "author": "Karton82",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:TomboloTrafalgar.JPG",
+      "source_title": "File:TomboloTrafalgar.JPG",
+      "attribution": "Karton82 · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2592 × 1944 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-marismas-del-barbate.jpg",
+      "place_id": 4,
+      "place_name": "Ruta por las Marismas de Barbate",
+      "app_uses": [],
+      "author": "El Pantera",
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+      "source_url": "https://commons.wikimedia.org/wiki/File:PNMarismasBarbate-p1020270.jpg",
+      "source_title": "File:PNMarismasBarbate-p1020270.jpg",
+      "attribution": "El Pantera · CC BY-SA 2.5 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2560 × 1920 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-playa-de-el-palmar-pasarela.jpg",
+      "place_id": 5,
+      "place_name": "Playa de El Palmar",
+      "app_uses": [
+        "category:playas"
+      ],
+      "author": "Dekonil",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Playa_del_palmar.jpg",
+      "source_title": "File:Playa del palmar.jpg",
+      "attribution": "Dekonil · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 852 px (original 1936 × 1288 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-playa-del-pirata-canos-de-meca.jpg",
+      "place_id": 6,
+      "place_name": "Playa de Los Caños de Meca",
+      "app_uses": [],
+      "author": "Jaisaca",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:3_Playa_de_el_Pirata_Canos_de_Meca.jpg",
+      "source_title": "File:3 Playa de el Pirata Canos de Meca.jpg",
+      "attribution": "Jaisaca · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 729 px (original 1500 × 854 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-duna-de-bolonia.jpg",
+      "place_id": 7,
+      "place_name": "Playa de Bolonia",
+      "app_uses": [],
+      "author": "Carlos ZGZ from Paris, France",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Duna_de_Bolonia,_Cadiz_(Spain)_(17236644491).jpg",
+      "source_title": "File:Duna de Bolonia, Cadiz (Spain) (17236644491).jpg",
+      "attribution": "Carlos ZGZ from Paris, France · CC0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 857 px (original 3872 × 2592 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-castillo-de-medina-sidonia.jpg",
+      "place_id": 9,
+      "place_name": "Castillo de Medina Sidonia",
+      "app_uses": [
+        "category:monumentos"
+      ],
+      "author": "Américo Toledano",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Castillo_de_Medina_Sidonia_-_003.jpg",
+      "source_title": "File:Castillo de Medina Sidonia - 003.jpg",
+      "attribution": "Américo Toledano · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 5891 × 3927 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-torre-del-tajo-barbate.jpg",
+      "place_id": 11,
+      "place_name": "Torre del Tajo",
+      "app_uses": [
+        "profile_banner"
+      ],
+      "author": "Francisco de Asís Alfaro Fernández",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Torre_del_Tajo._Barbate._02.jpg",
+      "source_title": "File:Torre del Tajo. Barbate. 02.jpg",
+      "attribution": "Francisco de Asís Alfaro Fernández · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 3229 × 2153 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-iglesia-de-san-mateo-tarifa.jpg",
+      "place_id": 12,
+      "place_name": "Iglesia de San Mateo",
+      "app_uses": [],
+      "author": "Olivier Bruchez from Lausanne, Switzerland",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Iglesia_de_San_Mateo,_Tarifa.jpg",
+      "source_title": "File:Iglesia de San Mateo, Tarifa.jpg",
+      "attribution": "Olivier Bruchez from Lausanne, Switzerland · CC BY-SA 2.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 3648 × 2736 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-palomar-de-la-brena.jpg",
+      "place_id": 23,
+      "place_name": "Alojamiento El Palomar de La Breña",
+      "app_uses": [
+        "category:alojamiento"
+      ],
+      "author": "El Pantera",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Palomar_de_la_Bre%C3%B1a_-_P1220644.jpg",
+      "source_title": "File:Palomar de la Breña - P1220644.jpg",
+      "attribution": "El Pantera · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 960 px (original 2560 × 1920 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Licencia, autor y ausencia de avisos de derechos, borrado o revisión comprobados en la página del archivo (API de Wikimedia Commons, extmetadata y categorías). Revisión visual: representa el lugar y no tiene marcas de agua."
+    },
+    {
+      "file": "commons-faro-de-trafalgar-zahora.jpg",
+      "place_id": null,
+      "place_name": null,
+      "title": "Faro de Trafalgar",
+      "app_uses": [
+        "hero"
+      ],
+      "author": "Diego Delso",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Faro_del_cabo_de_Trafalgar,_Zahora,_C%C3%A1diz,_Espa%C3%B1a,_2015-12-09,_DD_02.JPG",
+      "source_title": "File:Faro del cabo de Trafalgar, Zahora, Cádiz, España, 2015-12-09, DD 02.JPG",
+      "attribution": "Diego Delso · CC BY-SA 4.0 · Wikimedia Commons",
+      "modifications": "Copia redimensionada por Wikimedia Commons a 1280 × 853 px (original 8541 × 5694 px). Sin otros cambios.",
+      "verification_status": "verified",
+      "verified_on": "2026-12-18",
+      "verification_notes": "Página del archivo en Commons: source={{own}}, author={{Creator:Diego Delso}}, licencia {{Cc-by-sa-4.0|attribution=Diego Delso}}; marcada como Quality image; sin restricciones ni avisos de borrado. Descripción en Commons: «Cape Trafalgar lighthouse, Zahora, Spain» (2015-12-09). Sin marcas de agua. Sustituye como portada a la foto anterior del faro («Playa Los Caños 2 Barbate.jpg»), que no se puede acreditar. Se descartó «File:Faro de Trafalgar al atardecer.jpg» (CC BY-SA 4.0, David Galindo Caballero) porque su origen declarado es un blog externo que no se pudo comprobar (el dominio no resolvía) y no consta permiso VRT."
+    }
+  ],
+  "retired": [
+    {
+      "file": "Sendero de Roche Conil de la Frontera 2.jpg",
+      "place_id": 1,
+      "place_name": "Sendero Cala de Roche",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-calas-de-roche-conil.jpg"
+    },
+    {
+      "file": "Sendero Torre del Tajo Barbate 2.jpg",
+      "place_id": 2,
+      "place_name": "Sendero de la Torre del Tajo",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-parque-natural-la-brena-torre-del-tajo.jpg"
+    },
+    {
+      "file": "Tombolo de Trafalgar Zahora 2.jpg",
+      "place_id": 3,
+      "place_name": "Ruta Tómbolo de Trafalgar",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-tombolo-de-trafalgar.jpg"
+    },
+    {
+      "file": "Sendero Marismas de Barbate 2.jpg",
+      "place_id": 4,
+      "place_name": "Ruta por las Marismas de Barbate",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-marismas-del-barbate.jpg"
+    },
+    {
+      "file": "Playa el Palmar 1 Vejer.jpg",
+      "place_id": 5,
+      "place_name": "Playa de El Palmar",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-playa-de-el-palmar-pasarela.jpg"
+    },
+    {
+      "file": "Playa Los Caños 2 Barbate.jpg",
+      "place_id": 6,
+      "place_name": "Playa de Los Caños de Meca",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [
+        "2026-12-18: revisada de nuevo al pedir recuperarla como portada (era HERO_IMAGE hasta la fase 11C). Sin metadatos EXIF/XMP ni otros datos de autoría en el archivo; añadida en el commit inicial del proyecto sin origen. No se puede acreditar: la portada usa commons-faro-de-trafalgar-zahora.jpg."
+      ],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-playa-del-pirata-canos-de-meca.jpg"
+    },
+    {
+      "file": "Playa Bolonia 2 Tarifa.jpg",
+      "place_id": 7,
+      "place_name": "Playa de Bolonia",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-duna-de-bolonia.jpg"
+    },
+    {
+      "file": "Playa el Carmen 2 Barbate.jpg",
+      "place_id": 8,
+      "place_name": "Playa del Carmen",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. La ficha queda sin imagen hasta tener una aprobada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql"
+    },
+    {
+      "file": "Castillo de Medina Sidonia.jpg",
+      "place_id": 9,
+      "place_name": "Castillo de Medina Sidonia",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [
+        "Metadatos: contiene un enlace corto de Flickr (https://flickr.com/e/bwOSb5qXFihtGJ2kH4wtTZsh%2FTSlGpTZ1teXN3pPqjM%3D). Permite rastrear el origen; la licencia no está comprobada."
+      ],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-castillo-de-medina-sidonia.jpg"
+    },
+    {
+      "file": "Acueducto Romano de Santa Lucia Vejer.jpg",
+      "place_id": 10,
+      "place_name": "Acueducto romano de Santa Lucía",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. La ficha queda sin imagen hasta tener una aprobada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql"
+    },
+    {
+      "file": "Torre del Tajo Barbate.jpg",
+      "place_id": 11,
+      "place_name": "Torre del Tajo",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-torre-del-tajo-barbate.jpg"
+    },
+    {
+      "file": "Iglesia de San Mateo Tarifa.jpg",
+      "place_id": 12,
+      "place_name": "Iglesia de San Mateo",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-iglesia-de-san-mateo-tarifa.jpg"
+    },
+    {
+      "file": "Ruta del Atún, Zahara de los atunes.png",
+      "place_id": 13,
+      "place_name": "Ruta del Atún Rojo de Almadraba",
+      "db_image_value": "Ruta del Atún, Zahara de los atunes.jpg",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "withdrawn",
+      "withdrawn_by": "ijanda-php/database/migrations/007_withdraw_place_images.up.sql",
+      "reason": "Montaje comercial con texto y marca de una empresa («ALMADRABA CATERING»).",
+      "evidence": [
+        "Metadatos: generado con Canva.",
+        "Inspección visual: collage con rótulos comerciales."
+      ]
+    },
+    {
+      "file": "Feria del Retinto Zahara de los atunes.jpg",
+      "place_id": 14,
+      "place_name": "Feria del Retinto",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "withdrawn",
+      "withdrawn_by": "ijanda-php/database/migrations/007_withdraw_place_images.up.sql",
+      "reason": "Ilustración sin origen conocido (vaca vestida de cocinero); no representa el evento.",
+      "evidence": [
+        "Metadatos: sin datos de autor ni licencia.",
+        "Inspección visual: ilustración, no fotografía."
+      ]
+    },
+    {
+      "file": "Degustación de dulces artesanos Medina Sidonia 2.jpg",
+      "place_id": 15,
+      "place_name": "Degustación de dulces artesanos de Medina Sidonia",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. La ficha queda sin imagen hasta tener una aprobada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql"
+    },
+    {
+      "file": "Visita a Bodegas Vejer de la frontera.jpeg",
+      "place_id": 16,
+      "place_name": "Visita a bodegas y queserías locales",
+      "db_image_value": "Visita a Bodegas Vejer de la frontera.jpg",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "withdrawn",
+      "withdrawn_by": "ijanda-php/database/migrations/007_withdraw_place_images.up.sql",
+      "reason": "Fotografía de un negocio concreto no citado en la ficha, con derechos de autor de un tercero en sus metadatos.",
+      "evidence": [
+        "Metadatos XMP: dc:creator y dc:rights «KIKO REYES».",
+        "Inspección visual: fachada rotulada «Bodegas Gallardo»."
+      ]
+    },
+    {
+      "file": "Carnaval de Barbate 2.jpeg",
+      "place_id": 17,
+      "place_name": "Carnaval de Barbate",
+      "db_image_value": "Carnaval de Barbate 2.jpg",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "withdrawn",
+      "withdrawn_by": "ijanda-php/database/migrations/007_withdraw_place_images.up.sql",
+      "reason": "Cartel de la edición de 2025, con fechas ya pasadas.",
+      "evidence": [
+        "Metadatos: sin datos de autor ni licencia.",
+        "Inspección visual: cartel «Barbate 2025 · del 27 de febrero al 9 de marzo»."
+      ]
+    },
+    {
+      "file": "Feria Vejer de la frontera.jpg",
+      "place_id": 18,
+      "place_name": "Feria de Vejer de la Frontera",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "withdrawn",
+      "withdrawn_by": "ijanda-php/database/migrations/007_withdraw_place_images.up.sql",
+      "reason": "Fotografía con marca de agua o logotipo de terceros.",
+      "evidence": [
+        "Metadatos: sin datos de autor ni licencia.",
+        "Inspección visual: logotipo en la esquina inferior derecha."
+      ]
+    },
+    {
+      "file": "San Juan.jpg",
+      "place_id": 19,
+      "place_name": "Fiesta de San Juan",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. La ficha queda sin imagen hasta tener una aprobada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql"
+    },
+    {
+      "file": "Fiesta del Gazpacho Benalup.jpg",
+      "place_id": 20,
+      "place_name": "Fiesta del Gazpacho",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. La ficha queda sin imagen hasta tener una aprobada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql"
+    },
+    {
+      "file": "Hotel Boutique V Vejer de la frontera.jpg",
+      "place_id": 21,
+      "place_name": "Hotel Boutique V",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. La ficha queda sin imagen hasta tener una aprobada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql"
+    },
+    {
+      "file": "Camping La Rana verde, Chiclana.jpg",
+      "place_id": 22,
+      "place_name": "Camping La Rana Verde",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. La ficha queda sin imagen hasta tener una aprobada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql"
+    },
+    {
+      "file": "El Palomar de la Breña Barbate.jpg",
+      "place_id": 23,
+      "place_name": "Alojamiento El Palomar de La Breña",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. Sustituida por una imagen verificada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql",
+      "replaced_by": "commons-palomar-de-la-brena.jpg"
+    },
+    {
+      "file": "Hotel Costa Luz Conil de la frontera 2.jpg",
+      "place_id": 24,
+      "place_name": "Hotel Costa Luz",
+      "author": null,
+      "license": null,
+      "source_url": null,
+      "verification_status": "unverified",
+      "evidence": [],
+      "reason": "Sin autor, licencia ni origen demostrables. La ficha queda sin imagen hasta tener una aprobada.",
+      "retired_by": "ijanda-php/database/migrations/008_approved_place_images.up.sql"
+    }
+  ],
+  "pending_places": [
+    {
+      "place_id": 8,
+      "place_name": "Playa del Carmen",
+      "reason": "No hay en Wikimedia Commons una imagen identificada como la Playa del Carmen de Barbate."
+    },
+    {
+      "place_id": 10,
+      "place_name": "Acueducto romano de Santa Lucía",
+      "reason": "No hay en Wikimedia Commons una imagen identificada como el acueducto de Santa Lucía (la categoría de Santa Lucía solo tiene fotos del núcleo y del molino)."
+    },
+    {
+      "place_id": 13,
+      "place_name": "Ruta del Atún Rojo de Almadraba",
+      "reason": "Ficha de temporada pendiente de decisión (fase 11A). Las fotos de almadraba encontradas son de otro lugar (Tabarca) o no indican dónde se tomaron."
+    },
+    {
+      "place_id": 14,
+      "place_name": "Feria del Retinto",
+      "reason": "Existencia y nombre del evento sin verificar (fase 11A). Sin imagen libre del evento."
+    },
+    {
+      "place_id": 15,
+      "place_name": "Degustación de dulces artesanos de Medina Sidonia",
+      "reason": "La única imagen libre localizada (alfajor de Medina Sidonia) está tomada a través de un escaparate, con reflejos y etiquetas de productos comerciales."
+    },
+    {
+      "place_id": 16,
+      "place_name": "Visita a bodegas y queserías locales",
+      "reason": "La ficha no se refiere a ningún lugar concreto (fase 11A)."
+    },
+    {
+      "place_id": 17,
+      "place_name": "Carnaval de Barbate",
+      "reason": "No hay en Wikimedia Commons imágenes del Carnaval de Barbate."
+    },
+    {
+      "place_id": 18,
+      "place_name": "Feria de Vejer de la Frontera",
+      "reason": "No hay en Wikimedia Commons imágenes de la Feria de Vejer."
+    },
+    {
+      "place_id": 19,
+      "place_name": "Fiesta de San Juan",
+      "reason": "Sin imagen libre identificable de la Fiesta de San Juan en Barbate."
+    },
+    {
+      "place_id": 20,
+      "place_name": "Fiesta del Gazpacho",
+      "reason": "Existencia y fecha de la fiesta sin verificar (fase 11A). Sin imagen libre del evento."
+    },
+    {
+      "place_id": 21,
+      "place_name": "Hotel Boutique V",
+      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable."
+    },
+    {
+      "place_id": 22,
+      "place_name": "Camping La Rana Verde",
+      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable."
+    },
+    {
+      "place_id": 24,
+      "place_name": "Hotel Costa Luz",
+      "reason": "Establecimiento comercial: requiere fotografía con permiso del propietario o con licencia libre verificable."
+    }
+  ]
+}

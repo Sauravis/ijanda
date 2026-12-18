@@ -16,6 +16,7 @@ import PlaceScreen from './src/screens/app/PlaceScreen';
 import FavoritesScreen from './src/screens/app/FavoritesScreen';
 import EventsScreen from './src/screens/app/EventsScreen';
 import ProfileScreen from './src/screens/app/ProfileScreen';
+import PhotoCreditsScreen from './src/screens/app/PhotoCreditsScreen';
 import { FavoritesProvider } from './src/context/FavoriteContext';
 import { navigationTheme, headerOptions, getTabBarOptions } from './src/theme/navigation';
 
@@ -23,10 +24,11 @@ import { navigationTheme, headerOptions, getTabBarOptions } from './src/theme/na
 const Stack = createNativeStackNavigator();
 const ExploreStack = createNativeStackNavigator();
 const FavoritesStack = createNativeStackNavigator();
+const ProfileStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 // ---------------------------------------------------------------------------
-// Flujo sin sesión: portada → iniciar sesión / crear cuenta.
+// Flujo sin sesión: portada → iniciar sesión / crear cuenta, o créditos de las fotografías.
 // Las dos pantallas dibujan su propia cabecera sobre la foto (y su botón de volver).
 // ---------------------------------------------------------------------------
 function AuthStack({ setIsLoggedIn }) {
@@ -44,6 +46,12 @@ function AuthStack({ setIsLoggedIn }) {
             >
                 {props => <AuthScreen {...props} setIsLoggedIn={setIsLoggedIn} />}
             </Stack.Screen>
+            {/* Créditos de las fotos de la portada, consultables sin iniciar sesión. */}
+            <Stack.Screen
+                name="PhotoCreditsScreen"
+                component={PhotoCreditsScreen}
+                options={{ headerShown: true, title: 'Créditos de las fotografías' }}
+            />
         </Stack.Navigator>
     );
 }
@@ -103,6 +111,22 @@ function FavoritesNavigator() {
     );
 }
 
+// Pestaña Perfil: perfil → créditos de las fotografías.
+function ProfileNavigator({ setIsLoggedIn }) {
+    return (
+        <ProfileStack.Navigator screenOptions={headerOptions}>
+            <ProfileStack.Screen name="ProfileScreen" options={{ title: 'Perfil' }}>
+                {props => <ProfileScreen {...props} setIsLoggedIn={setIsLoggedIn} />}
+            </ProfileStack.Screen>
+            <ProfileStack.Screen
+                name="PhotoCreditsScreen"
+                options={{ title: 'Créditos de las fotografías' }}
+                component={PhotoCreditsScreen}
+            />
+        </ProfileStack.Navigator>
+    );
+}
+
 // Icono de pestaña: relleno si está activa, contorno si no.
 const tabIcon = (activeName, inactiveName) => ({ focused, color, size }) => (
     <MaterialCommunityIcons name={focused ? activeName : inactiveName} size={size} color={color} />
@@ -144,10 +168,11 @@ function MainTabs({ setIsLoggedIn }) {
                 name="ProfileTab"
                 options={{
                     title: 'Perfil',
+                    headerShown: false,
                     tabBarIcon: tabIcon('account', 'account-outline'),
                 }}
             >
-                {props => <ProfileScreen {...props} setIsLoggedIn={setIsLoggedIn} />}
+                {() => <ProfileNavigator setIsLoggedIn={setIsLoggedIn} />}
             </Tab.Screen>
         </Tab.Navigator>
     );
