@@ -11,6 +11,7 @@ import AuthScreen from './src/screens/AuthScreen';
 import Welcome from './src/screens/Welcome';
 import PlaceListScreen from './src/screens/app/PlaceListScreen';
 import SearchScreen from './src/screens/app/SearchScreen';
+import MapScreen from './src/screens/app/MapScreen';
 import PlaceScreen from './src/screens/app/PlaceScreen';
 import FavoritesScreen from './src/screens/app/FavoritesScreen';
 import EventsScreen from './src/screens/app/EventsScreen';
@@ -52,6 +53,7 @@ function AuthStack({ setIsLoggedIn }) {
 // ---------------------------------------------------------------------------
 
 // Pestaña Explorar: Welcome (categorías) → lista de lugares → detalle.
+// Desde Buscar se abre el mapa, que también lleva al detalle.
 function ExploreNavigator({ setIsLoggedIn }) {
     return (
         <ExploreStack.Navigator screenOptions={headerOptions}>
@@ -63,6 +65,11 @@ function ExploreNavigator({ setIsLoggedIn }) {
                 name="SearchScreen"
                 options={{ title: 'Buscar' }}
                 component={SearchScreen}
+            />
+            <ExploreStack.Screen
+                name="MapScreen"
+                options={{ title: 'Mapa' }}
+                component={MapScreen}
             />
             <ExploreStack.Screen
                 name="PlaceListScreen"

@@ -20,14 +20,24 @@ CREATE TABLE categories (
 );
 
 -- Table places
+-- latitude/longitude/geo_precision/geo_source: opcionales, para el mapa
+-- (ver database/migrations/001_add_place_coordinates.up.sql).
 CREATE TABLE places (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT,
     location VARCHAR(255),
+    latitude DECIMAL(9,6) NULL DEFAULT NULL,
+    longitude DECIMAL(9,6) NULL DEFAULT NULL,
+    geo_precision ENUM('exact', 'approximate') NULL DEFAULT NULL,
+    geo_source VARCHAR(255) NULL DEFAULT NULL,
     image LONGTEXT,
     category_id INT,
-    FOREIGN KEY (category_id) REFERENCES categories (id)
+    FOREIGN KEY (category_id) REFERENCES categories (id),
+    CONSTRAINT chk_places_latitude_range CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
+    CONSTRAINT chk_places_longitude_range CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
+    CONSTRAINT chk_places_coordinates_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),
+    CONSTRAINT chk_places_precision_required CHECK (latitude IS NULL OR geo_precision IS NOT NULL)
 );
 
 -- Table favorites

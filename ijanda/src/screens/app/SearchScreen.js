@@ -183,9 +183,21 @@ export default function SearchScreen({ navigation }) {
         </View>
     );
 
+    const mapButton = (
+        <Button
+            title="Ver mapa"
+            variant="secondary"
+            icon="map-outline"
+            fullWidth={false}
+            onPress={() => navigation.navigate('MapScreen')}
+            style={styles.mapButton}
+        />
+    );
+
     const header = (
         <View>
             {searchField}
+            {mapButton}
             {filters}
             {status === 'ready' ? summary : null}
         </View>
@@ -272,6 +284,9 @@ const styles = StyleSheet.create({
     },
     searchField: {
         marginBottom: spacing.sm,
+    },
+    mapButton: {
+        marginBottom: spacing.md,
     },
     clearButton: {
         width: touchTarget - 4,
