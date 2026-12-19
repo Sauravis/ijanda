@@ -1,0 +1,13 @@
+# Nada de secretos, dependencias locales ni proyectos nativos generados en la imagen.
+node_modules/
+android/
+ios/
+.expo/
+dist/
+web-build/
+.env
+.env.*
+*.apk
+*.aab
+Dockerfile
+.dockerignore

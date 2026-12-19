@@ -1,0 +1,81 @@
+# Entorno de desarrollo de iJanda: MySQL + API PHP (Slim 4) + app Expo en el navegador.
+#
+#   cp .env.example .env        # y cambia las contraseñas
+#   docker compose up --build
+#
+# Web: http://localhost:8081   ·   API: http://localhost:8000   (puertos configurables en .env)
+
+name: ijanda
+
+services:
+  db:
+    image: mysql:8.0
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Define MYSQL_ROOT_PASSWORD en .env (copia .env.example)}
+      # El esquema crea y usa la base «ijanda»: el nombre es fijo.
+      MYSQL_DATABASE: ijanda
+      # Usuario de la API con privilegios mínimos (lo crea docker/mysql/04-usuario-api.sh).
+      DB_USER: ${DB_USER:-ijanda_app}
+      DB_PASS: ${DB_PASS:?Define DB_PASS en .env (copia .env.example)}
+      # Sin locale, el cliente mysql de la carga inicial usaría latin1 y los acentos
+      # del SQL (UTF-8) quedarían mal guardados («GastronomÃ­a»).
+      LANG: C.UTF-8
+    volumes:
+      - db-data:/var/lib/mysql
+      # Solo se ejecutan la primera vez, con el volumen de datos vacío, en orden alfabético.
+      - ./ijanda-php/database/database_schema.sql:/docker-entrypoint-initdb.d/01-esquema.sql:ro
+      - ./ijanda-php/database/migrations/002_place_coordinates_data.sql:/docker-entrypoint-initdb.d/02-coordenadas.sql:ro
+      - ./ijanda-php/database/migrations/005_events_navidad_2026.up.sql:/docker-entrypoint-initdb.d/03-eventos.sql:ro
+      - ./docker/mysql/04-usuario-api.sh:/docker-entrypoint-initdb.d/04-usuario-api.sh:ro
+    healthcheck:
+      # Durante la carga inicial MySQL no escucha por TCP, así que el servicio
+      # solo pasa a «healthy» cuando los datos ya están cargados.
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    # Sin puerto publicado: solo la API accede a MySQL, por la red interna.
+
+  api:
+    build: ./ijanda-php
+    environment:
+      DB_HOST: db
+      DB_NAME: ijanda
+      DB_USER: ${DB_USER:-ijanda_app}
+      DB_PASS: ${DB_PASS:?Define DB_PASS en .env (copia .env.example)}
+      APP_DEBUG: "false"
+      # Origen de la app web (el navegador del equipo).
+      CORS_ALLOWED_ORIGINS: http://localhost:${EXPO_PORT:-8081}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      # Código montado para desarrollo; vendor/ viene de la imagen.
+      - ./ijanda-php/src:/app/src:ro
+      - ./ijanda-php/public:/app/public:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./ijanda
+    environment:
+      # El navegador del equipo llama a la API por el puerto publicado.
+      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://localhost:${API_PORT:-8000}}
+      EXPO_PORT: ${EXPO_PORT:-8081}
+      # Solo para Expo Go en un móvil o emulador: IP del equipo en la red local.
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${REACT_NATIVE_PACKAGER_HOSTNAME:-}
+      BROWSER: none
+    ports:
+      # Mismo puerto dentro y fuera: Expo Go necesita el puerto real de Metro.
+      - "${EXPO_PORT:-8081}:${EXPO_PORT:-8081}"
+    volumes:
+      # Código montado para desarrollo; node_modules (Linux) se queda en la imagen.
+      - ./ijanda:/app
+      - /app/node_modules
+    depends_on:
+      - api
+
+volumes:
+  db-data:

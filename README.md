@@ -14,6 +14,7 @@ Aplicación multiplataforma desarrollada con **React Native (Expo)** y una **API
 - [Tecnologías](#tecnologías)
 - [Arquitectura](#arquitectura)
 - [Estructura del repositorio](#estructura-del-repositorio)
+- [Ejecución con Docker](#ejecución-con-docker)
 - [Instalación y ejecución en local](#instalación-y-ejecución-en-local)
 - [Conexión entre la app y la API](#conexión-entre-la-app-y-la-api)
 - [Generar el APK de Android](#generar-el-apk-de-android)
@@ -191,6 +192,9 @@ Barra inferior con cuatro pestañas (**Explorar**, **Eventos**, **Favoritos** y 
 
 ```
 .
+├── docker-compose.yml         # Entorno de desarrollo con Docker (db, api, web)
+├── .env.example               # Variables de Docker Compose (sin credenciales reales)
+├── docker/mysql/              # Script que crea el usuario MySQL de la API
 ├── generateImageMap.js        # Genera ijanda/assets/imageMap.js desde credits.json
 ├── ijanda/                    # App React Native (Expo)
 │   ├── App.js
@@ -222,6 +226,51 @@ Barra inferior con cuatro pestañas (**Explorar**, **Eventos**, **Favoritos** y 
     ├── composer.json
     └── .env.example
 ```
+
+---
+
+## Ejecución con Docker
+
+La forma más rápida de probar iJanda: solo necesitas **Git** y **Docker** (Docker Desktop en Windows y macOS, o Docker Engine con el plugin Compose en Linux). No hace falta instalar PHP, Composer, Node.js ni MySQL.
+
+| Servicio | Contenido | Dirección |
+| --- | --- | --- |
+| `db` | MySQL 8.0 con los datos en un volumen persistente | Solo red interna |
+| `api` | API PHP 8.4 (Slim 4) | http://localhost:8000 |
+| `web` | App Expo en el navegador | http://localhost:8081 |
+
+### Arrancar
+
+```bash
+git clone <url-del-repositorio>
+cd <carpeta-del-repositorio>
+cp .env.example .env      # en Windows (PowerShell): copy .env.example .env
+```
+
+Edita `.env` y cambia las dos contraseñas (`MYSQL_ROOT_PASSWORD` y `DB_PASS`). Después:
+
+```bash
+docker compose up --build
+```
+
+El primer arranque tarda unos minutos: descarga las imágenes, instala las dependencias y carga en MySQL el esquema, los datos de demostración, las coordenadas verificadas (migración 002) y los eventos (migración 005). También crea el usuario de MySQL de la API con privilegios mínimos.
+
+Cuando termine, abre **http://localhost:8081**, crea una cuenta y entra en la app.
+
+### Detener
+
+```bash
+docker compose down        # detiene y elimina los contenedores; los datos se conservan
+docker compose down -v     # además borra el volumen de MySQL (la próxima vez se carga de cero)
+```
+
+### Notas
+
+- **Puertos:** si el 8000 o el 8081 ya están ocupados, cámbialos en `.env` (`API_PORT`, `EXPO_PORT`).
+- **Código montado:** `ijanda/`, `ijanda-php/src` y `ijanda-php/public` se montan en los contenedores. Los cambios en PHP se aplican en la siguiente petición. Si Expo no recarga un cambio (pasa con algunas carpetas compartidas en Windows), reinicia el servicio con `docker compose restart web`.
+- **Dependencias:** si cambias `package.json` o `composer.json`, reconstruye con `docker compose up --build -V`.
+- **Base de datos:** los scripts de carga solo se ejecutan con el volumen vacío. Para volver a los datos iniciales, usa `docker compose down -v`.
+- **App nativa:** el APK de Android se compila fuera de Docker (ver [Generar el APK de Android](#generar-el-apk-de-android)). Para Expo Go en un móvil, define en `.env` `REACT_NATIVE_PACKAGER_HOSTNAME` y `EXPO_PUBLIC_API_URL` con la IP de tu equipo en la red local.
 
 ---
 
@@ -425,6 +474,7 @@ Los mapas usan teselas de **OpenStreetMap** (© colaboradores de OpenStreetMap, 
 | Imágenes y créditos (cobertura, prioridad de imágenes, etiquetas ilustrativas, pantalla de créditos) | Pruebas automatizadas de extremo a extremo sobre la versión web | 72/72 |
 | Portada y créditos sin sesión; Eventos y Perfil con sesión | Pruebas automatizadas de extremo a extremo sobre la versión web | 5/5 |
 | Configuración de Expo | `npx expo-doctor` | 18/18 comprobaciones |
+| Entorno Docker | `docker compose up --build` desde cero: carga de MySQL, API contra MySQL (lectura, registro, login, favoritos, logout) y prueba en navegador de la web contra la API; persistencia de datos tras `docker compose down` | Correcto |
 | APK *release* de Android | Compilación con Gradle y verificación del APK: firma (`apksigner`), alineación (`zipalign`) y manifiesto (`aapt2`) | Correcto |
 | App en un dispositivo Android físico | Prueba manual con el APK *release* conectado a la API local por Wi-Fi: instalación y apertura, registro de una cuenta, inicio de sesión, guardado de favoritos, conservación de los favoritos tras cerrar sesión y volver a entrar, y funcionamiento del mapa | Correcto |
 

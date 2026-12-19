@@ -1,0 +1,7 @@
+# Nada de secretos ni dependencias locales en la imagen.
+.env
+.env.*
+vendor/
+database/
+Dockerfile
+.dockerignore
