@@ -1,14 +1,80 @@
-# iJanda
+<p align="center">
+  <img src="docs/presentacion/cabecera.jpg" alt="iJanda · Vive La Janda: guía turística móvil de los siete municipios de la comarca de La Janda (Cádiz), sobre una foto del Faro de Trafalgar al atardecer" width="100%">
+</p>
 
-**Guía turística móvil de la comarca de La Janda (Cádiz).** Playas, senderos, monumentos, gastronomía, fiestas y alojamiento de siete municipios gaditanos, con mapa, buscador, agenda de eventos y favoritos sincronizados con una cuenta de usuario.
+<p align="center">
+  <img src="https://img.shields.io/badge/Expo-SDK%2053-1B1F23?logo=expo&logoColor=white" alt="Expo SDK 53">
+  <img src="https://img.shields.io/badge/React%20Native-0.79-61DAFB?logo=react&logoColor=black" alt="React Native 0.79">
+  <img src="https://img.shields.io/badge/PHP-8-777BB4?logo=php&logoColor=white" alt="PHP 8">
+  <img src="https://img.shields.io/badge/Slim-4-719E40" alt="Slim 4">
+  <img src="https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white" alt="MySQL 8">
+  <a href="#ejecución-con-docker"><img src="https://img.shields.io/badge/demo-local%20con%20Docker-2496ED?logo=docker&logoColor=white" alt="Demo local con Docker"></a>
+  <img src="https://img.shields.io/badge/Android-APK-3DDC84?logo=android&logoColor=white" alt="Android APK">
+  <img src="https://img.shields.io/badge/proyecto-portfolio%20DAM-3E4A2B" alt="Proyecto de portfolio DAM">
+</p>
 
-Aplicación multiplataforma desarrollada con **React Native (Expo)** y una **API REST en PHP (Slim 4) con MySQL**, realizada como proyecto de portfolio del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma (DAM).
+<p align="center">
+  <b>Guía turística móvil de la comarca de La Janda (Cádiz).</b><br>
+  Playas, senderos, monumentos, gastronomía, fiestas y alojamiento, con buscador, mapa, agenda de eventos y favoritos guardados en una cuenta de usuario.
+</p>
+
+<p align="center">
+  <a href="#ejecución-con-docker"><b>Pruébalo con Docker</b></a> ·
+  <a href="#capturas-de-pantalla">Capturas</a> ·
+  <a href="#funcionalidades">Funcionalidades</a> ·
+  <a href="#tecnologías">Tecnologías</a> ·
+  <a href="#arquitectura">Arquitectura</a> ·
+  <a href="#instalación-y-ejecución-en-local">Instalación</a> ·
+  <a href="#autor">Autor</a>
+</p>
+
+<p align="center">
+  <img src="docs/presentacion/portada.jpg" alt="Cinco pantallas reales de iJanda en Android: categorías, ficha del Acueducto romano de Santa Lucía, portada con el Faro de Trafalgar, mapa con los lugares verificados y agenda de eventos" width="100%">
+</p>
+
+## Qué es iJanda
+
+La Janda es una comarca gaditana con mucho que ofrecer, pero la información turística está repartida entre webs municipales, redes sociales y guías generalistas que suelen centrarse solo en la costa.
+
+**iJanda reúne en una sola app** los lugares de interés de la comarca, organizados por categoría y municipio, con su ubicación en el mapa y una agenda de eventos. Cada persona puede guardar sus lugares favoritos en una cuenta propia, almacenada en el servidor.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🏖️ Costa</b><br>
+      Barbate (con Zahara de los Atunes, Zahora y Los Caños de Meca), Conil de la Frontera y Vejer de la Frontera.
+    </td>
+    <td width="50%" valign="top">
+      <b>🌳 Interior</b><br>
+      Alcalá de los Gazules, Benalup-Casas Viejas, Medina Sidonia y Paterna de Rivera.
+    </td>
+  </tr>
+</table>
+
+La app reconoce estos siete municipios en el buscador. Algunos lugares cercanos que no pertenecen a la comarca (por ejemplo, en Tarifa o Chiclana) aparecen en su categoría, pero sin asignarse a ninguno de los siete.
+
+Es un proyecto de portfolio del Ciclo Formativo de Grado Superior en **Desarrollo de Aplicaciones Multiplataforma (DAM)**, con un desarrollo móvil completo de principio a fin:
+
+- una app nativa con navegación, estado global y diseño propio inspirado en el paisaje de la comarca;
+- una API REST con autenticación por token y medidas de seguridad básicas frente a abusos;
+- una base de datos relacional con migraciones documentadas;
+- un APK de Android instalable y un entorno de desarrollo reproducible con Docker.
+
+> [!TIP]
+> **Pruébalo en tu equipo.** Solo necesitas Git y Docker:
+>
+> ```bash
+> git clone https://github.com/Sauravis/ijanda.git && cd ijanda
+> cp .env.example .env      # y cambia las dos contraseñas
+> docker compose up --build
+> ```
+>
+> Después, abre http://localhost:8081 y crea una cuenta. Los detalles están en [Ejecución con Docker](#ejecución-con-docker).
 
 ---
 
 ## Índice
 
-- [El problema y el objetivo](#el-problema-y-el-objetivo)
 - [Capturas de pantalla](#capturas-de-pantalla)
 - [Funcionalidades](#funcionalidades)
 - [Tecnologías](#tecnologías)
@@ -26,66 +92,58 @@ Aplicación multiplataforma desarrollada con **React Native (Expo)** y una **API
 
 ---
 
-## El problema y el objetivo
-
-La Janda es una comarca con mucho que ofrecer (Vejer, Barbate, Conil, Medina Sidonia, Alcalá de los Gazules, Benalup-Casas Viejas y Paterna de Rivera), pero la información turística está repartida entre webs municipales, redes sociales y guías generalistas que suelen centrarse solo en la costa.
-
-**iJanda reúne en una sola app** los lugares de interés de la comarca, organizados por categoría y municipio, con su ubicación en el mapa y una agenda de eventos. El usuario puede guardar sus lugares favoritos en una cuenta propia, almacenada en el servidor.
-
-Como proyecto técnico, el objetivo es mostrar un desarrollo móvil completo de principio a fin:
-
-- una app nativa con navegación, estado global y diseño propio;
-- una API REST con autenticación por token y medidas de seguridad básicas frente a abusos;
-- una base de datos relacional con migraciones documentadas;
-- un proceso de compilación de un APK de Android instalable.
-
----
-
 ## Capturas de pantalla
 
-Capturas tomadas en Android: seis en un dispositivo físico y las de Categorías y Eventos en el emulador de Android Studio, con la misma resolución y densidad de pantalla.
+Capturas reales de la app en Android: seis en un dispositivo físico y las de Categorías y Eventos en el emulador de Android Studio, con la misma resolución y densidad de pantalla.
+
+### Descubrir La Janda
 
 <table>
   <tr>
-    <td align="center" width="25%">
-      <img src="docs/screenshots/inicio.jpg" width="200" alt="Inicio: portada con acceso, registro y créditos"><br>
+    <td align="center" width="25%" valign="top">
+      <img src="docs/screenshots/inicio.jpg" width="200" alt="Inicio: portada con el Faro de Trafalgar y acceso, registro y créditos"><br>
       <b>Inicio</b><br>
       <sub>Portada con acceso, registro y créditos</sub>
     </td>
-    <td align="center" width="25%">
-      <img src="docs/screenshots/categorias.jpg" width="200" alt="Categorías: las seis categorías de lugares"><br>
+    <td align="center" width="25%" valign="top">
+      <img src="docs/screenshots/categorias.jpg" width="200" alt="Categorías: Senderos, Playas, Monumentos, Gastronomía, Fiestas y Alojamiento"><br>
       <b>Categorías</b><br>
       <sub>Las seis categorías de lugares</sub>
     </td>
-    <td align="center" width="25%">
-      <img src="docs/screenshots/buscador.jpg" width="200" alt="Buscador: filtros por categoría y municipio"><br>
+    <td align="center" width="25%" valign="top">
+      <img src="docs/screenshots/buscador.jpg" width="200" alt="Buscador: búsqueda por texto con filtros por categoría y municipio"><br>
       <b>Buscador</b><br>
-      <sub>Filtros por categoría y municipio</sub>
+      <sub>Texto libre y filtros por categoría y municipio</sub>
     </td>
-    <td align="center" width="25%">
-      <img src="docs/screenshots/detalle.jpg" width="200" alt="Ficha de lugar: imagen, categoría, municipio y descripción"><br>
+    <td align="center" width="25%" valign="top">
+      <img src="docs/screenshots/detalle.jpg" width="200" alt="Ficha de lugar: Acueducto romano de Santa Lucía, en Vejer de la Frontera"><br>
       <b>Ficha de lugar</b><br>
       <sub>Imagen, categoría, municipio y descripción</sub>
     </td>
   </tr>
+</table>
+
+### Planificar la visita
+
+<table>
   <tr>
-    <td align="center" width="25%">
-      <img src="docs/screenshots/mapa.jpg" width="200" alt="Mapa: ubicaciones exactas y aproximadas"><br>
+    <td align="center" width="25%" valign="top">
+      <img src="docs/screenshots/mapa.jpg" width="200" alt="Mapa: lugares con ubicación verificada, exacta o aproximada"><br>
       <b>Mapa</b><br>
       <sub>Ubicaciones exactas y aproximadas</sub>
     </td>
-    <td align="center" width="25%">
-      <img src="docs/screenshots/eventos.jpg" width="200" alt="Eventos: calendario con los días con eventos"><br>
+    <td align="center" width="25%" valign="top">
+      <img src="docs/screenshots/eventos.jpg" width="200" alt="Eventos: calendario mensual con los días con eventos y próximos eventos"><br>
       <b>Eventos</b><br>
-      <sub>Calendario con los días con eventos</sub>
+      <sub>Calendario y próximos eventos</sub>
     </td>
-    <td align="center" width="25%">
+    <td align="center" width="25%" valign="top">
       <img src="docs/screenshots/favoritos.jpg" width="200" alt="Favoritos: lugares guardados en la cuenta"><br>
       <b>Favoritos</b><br>
       <sub>Lugares guardados en la cuenta</sub>
     </td>
-    <td align="center" width="25%">
-      <img src="docs/screenshots/creditos.jpg" width="200" alt="Créditos: autor, licencia y origen de cada foto"><br>
+    <td align="center" width="25%" valign="top">
+      <img src="docs/screenshots/creditos.jpg" width="200" alt="Créditos: autor, licencia y origen de cada fotografía"><br>
       <b>Créditos</b><br>
       <sub>Autor, licencia y origen de cada foto</sub>
     </td>
@@ -96,25 +154,31 @@ Capturas tomadas en Android: seis en un dispositivo físico y las de Categorías
 
 ## Funcionalidades
 
-### Acceso
+### 🔑 Acceso
 
 - **Portada** con fotografía de cabecera y acceso a iniciar sesión, crear cuenta y consultar los créditos de las fotografías. Es lo único disponible sin cuenta.
 - **Registro e inicio de sesión** con validación en la app y en la API.
 - **Sesión persistente:** el token se guarda en el dispositivo y caduca según lo configurado en la API.
 
-### Exploración (con la sesión iniciada)
+### 🧭 Exploración (con la sesión iniciada)
 
 - **Exploración por categorías:** Senderos, Playas, Monumentos, Gastronomía, Fiestas y Alojamiento, cada una con su fotografía.
 - **Listado de lugares** por categoría y **ficha de cada lugar** con imagen, descripción, municipio y crédito de la fotografía.
 - **Buscador** por texto (insensible a mayúsculas y tildes) con filtros combinables por categoría y municipio. Reconoce alias de localidades; por ejemplo, «Zahara de los Atunes» o «Caños de Meca» cuentan como Barbate.
+
+### 🗺️ Mapa y agenda
+
 - **Mapa** basado en OpenStreetMap y Leaflet, que distingue entre ubicaciones exactas y aproximadas (por ejemplo, una playa extensa). Solo se muestran los lugares con coordenadas verificadas.
 - **Agenda de eventos** con calendario mensual, separación entre próximos y pasados, y acceso desde cada evento a su día en el calendario.
-- **Pantalla de créditos fotográficos** con autor, licencia, fuente y modificaciones de cada imagen.
 
-### Cuenta de usuario
+### ❤️ Cuenta de usuario
 
 - **Favoritos** guardados en el servidor: se añaden y quitan desde la ficha del lugar y se consultan en su propia pestaña.
 - **Perfil** con los datos de la cuenta, acceso a favoritos y a créditos, y **cierre de sesión**, que también invalida el token en el servidor.
+
+### 📷 Créditos fotográficos
+
+- **Pantalla de créditos** con autor, licencia, fuente y modificaciones de cada imagen, y crédito visible en cada ficha.
 
 ### Navegación
 
@@ -138,17 +202,25 @@ Barra inferior con cuatro pestañas (**Explorar**, **Eventos**, **Favoritos** y 
 | react-native-reanimated | Animaciones |
 | react-native-web | Versión web para desarrollo y pruebas |
 | expo-build-properties | Configuración nativa de Android |
+| Fraunces + Inter | Tipografías de la interfaz |
 
 ### Backend (`ijanda-php/`)
 
 | Tecnología | Uso |
 | --- | --- |
-| PHP 8 | Lenguaje del servidor |
+| PHP 8 | Lenguaje del servidor (PHP 8.4 en la imagen de Docker) |
 | Slim 4 + slim/psr7 | Framework de la API REST y mensajes PSR-7 |
 | PHP-DI 7 | Contenedor de dependencias |
 | vlucas/phpdotenv | Configuración mediante archivo `.env` |
 | MySQL 8 (PDO) | Base de datos relacional |
 | Composer | Gestión de dependencias |
+
+### Entorno
+
+| Herramienta | Uso |
+| --- | --- |
+| Docker Compose | Entorno de desarrollo con MySQL, API y app web |
+| Gradle + SDK de Android | Compilación local del APK |
 
 ---
 
@@ -175,10 +247,10 @@ Barra inferior con cuatro pestañas (**Explorar**, **Eventos**, **Favoritos** y 
 | POST | `/users` | Público | Registro |
 | POST | `/login` | Público | Inicio de sesión (devuelve el token) |
 | GET | `/categories` | Público | Categorías |
-| GET | `/places` | Público | Lugares |
+| GET | `/places` | Público | Lugares de una categoría (`?name=`, obligatorio) |
 | POST | `/places/by-ids` | Público | Lugares por lista de identificadores |
-| GET | `/place` | Público | Detalle de un lugar |
-| GET | `/events` | Público | Eventos (admite el filtro `?from=`) |
+| GET | `/place` | Público | Detalle de un lugar (`?id=`) |
+| GET | `/events` | Público | Eventos (filtros opcionales `?date=`, `?from=` y `?to=`) |
 | GET | `/me` | Token | Usuario de la sesión |
 | POST | `/logout` | Token | Cierre de sesión (revoca el token) |
 | GET | `/favorites` | Token | Favoritos del usuario |
@@ -195,6 +267,9 @@ Barra inferior con cuatro pestañas (**Explorar**, **Eventos**, **Favoritos** y 
 ├── docker-compose.yml         # Entorno de desarrollo con Docker (db, api, web)
 ├── .env.example               # Variables de Docker Compose (sin credenciales reales)
 ├── docker/mysql/              # Script que crea el usuario MySQL de la API
+├── docs/
+│   ├── presentacion/          # Cabecera y composición de pantallas del README
+│   └── screenshots/           # Capturas reales de la app en Android
 ├── generateImageMap.js        # Genera ijanda/assets/imageMap.js desde credits.json
 ├── ijanda/                    # App React Native (Expo)
 │   ├── App.js
@@ -242,12 +317,12 @@ La forma más rápida de probar iJanda: solo necesitas **Git** y **Docker** (Doc
 ### Arrancar
 
 ```bash
-git clone <url-del-repositorio>
-cd <carpeta-del-repositorio>
+git clone https://github.com/Sauravis/ijanda.git
+cd ijanda
 cp .env.example .env      # en Windows (PowerShell): copy .env.example .env
 ```
 
-Edita `.env` y cambia las dos contraseñas (`MYSQL_ROOT_PASSWORD` y `DB_PASS`). Después:
+Edita `.env` y cambia las dos contraseñas (`MYSQL_ROOT_PASSWORD` y `DB_PASS`), sin usar los caracteres `$` ni `'`. Después:
 
 ```bash
 docker compose up --build
@@ -287,8 +362,8 @@ docker compose down -v     # además borra el volumen de MySQL (la próxima vez 
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <url-del-repositorio>
-cd <carpeta-del-repositorio>
+git clone https://github.com/Sauravis/ijanda.git
+cd ijanda
 ```
 
 ### 2. Base de datos
@@ -367,7 +442,8 @@ php -S 0.0.0.0:8000 -t public
 
 El móvil y el PC deben estar en la misma red Wi-Fi, y el cortafuegos del PC debe permitir conexiones entrantes al puerto 8000 en la red privada.
 
-> **Nota:** en un APK, la URL queda fijada en el momento de compilar. Si cambia la IP del PC, hay que volver a generar el APK.
+> [!NOTE]
+> En un APK, la URL queda fijada en el momento de compilar. Si cambia la IP del PC, hay que volver a generar el APK.
 
 **CORS:** solo afecta a la versión web. Los orígenes permitidos se configuran en `CORS_ALLOWED_ORIGINS` del `.env` de la API. Las apps nativas no envían cabecera `Origin` y no necesitan estar en esa lista.
 
@@ -391,13 +467,14 @@ El APK se genera en `ijanda/android/app/build/outputs/apk/release/app-release.ap
 - Se permite tráfico HTTP sin cifrar (`usesCleartextTraffic`) para poder conectar con la API local durante el desarrollo. En un despliegue real, la API debería servirse por HTTPS.
 - El APK resultante va firmado con el certificado de depuración. Sirve para instalarlo en un dispositivo propio, pero no para publicarlo en Google Play.
 
+> [!WARNING]
 > **Windows y rutas largas:** la compilación nativa de `react-native-reanimated` falla si la ruta del proyecto es demasiado larga (límite de 260 caracteres de Windows). Si ocurre, compila desde una copia del proyecto en una ruta corta, por ejemplo `C:\ij`.
 
 ---
 
 ## Base de datos
 
-MySQL 8 con codificación `utf8mb4`. Tablas principales:
+MySQL 8 con codificación `utf8mb4`. Los datos de demostración incluyen 6 categorías y 24 lugares; la migración 005 carga 12 eventos.
 
 | Tabla | Contenido |
 | --- | --- |
@@ -424,8 +501,8 @@ La API implementa autenticación por token propia, sin dependencias externas:
 - **Validación en el servidor:** nombre de usuario de 3 a 50 caracteres, correo válido y contraseña de al menos 8 caracteres (y no más de 72 bytes, el límite de bcrypt).
 - **CORS con lista blanca** de orígenes, sin comodín `*`.
 - **Cabeceras de seguridad** (`X-Content-Type-Options`, `Content-Security-Policy`, `Referrer-Policy`), sin la cabecera `X-Powered-By`. Los errores se devuelven en JSON y, fuera del modo de depuración, sin detalles internos.
-- **Usuario de MySQL con privilegios mínimos** para la API.
-- **Secretos fuera del repositorio:** los archivos `.env` están en `.gitignore`, y solo se versiona `.env.example`, sin credenciales reales.
+- **Usuario de MySQL con privilegios mínimos** para la API, también en el entorno de Docker.
+- **Secretos fuera del repositorio:** los archivos `.env` están en `.gitignore`, y solo se versionan los `.env.example`, sin credenciales reales.
 
 En la app, el token se guarda con AsyncStorage y se envía en la cabecera `Authorization` solo a las rutas protegidas.
 
@@ -433,7 +510,7 @@ En la app, el token se guarda con AsyncStorage y se envía en la cabecera `Autho
 
 ## Imágenes: créditos y licencias
 
-Todas las fotografías proceden de **Wikimedia Commons** y se usan conforme a sus licencias libres. Cada una tiene una entrada en [`ijanda/assets/images/credits.json`](ijanda/assets/images/credits.json) con:
+Todas las fotografías de la app proceden de **Wikimedia Commons** y se usan conforme a sus licencias libres. Cada una tiene una entrada en [`ijanda/assets/images/credits.json`](ijanda/assets/images/credits.json) con:
 
 - autor, licencia y enlace a su texto legal;
 - página de origen y atribución;
@@ -451,12 +528,17 @@ Todas las fotografías proceden de **Wikimedia Commons** y se usan conforme a su
 | **Total** | **27** |
 
 - **Imágenes ilustrativas:** 9 de ellas no muestran el lugar exacto, sino uno representativo de su tipo. La app lo indica con la etiqueta «Imagen ilustrativa» en la ficha y en la tarjeta, y con una nota en la pantalla de créditos.
-- **Créditos visibles en la app:** cada ficha muestra el crédito de su foto, y la pantalla «Créditos de las fotografías» (accesible desde el Perfil) los reúne todos.
+- **Créditos visibles en la app:** cada ficha muestra el crédito de su foto, y la pantalla «Créditos de las fotografías» (accesible desde la portada y desde el Perfil) los reúne todos.
 - **Validación de créditos:** el script [`generateImageMap.js`](generateImageMap.js) genera `ijanda/assets/imageMap.js` a partir del manifiesto y valida que cada entrada tenga los datos obligatorios. Si se añade o cambia una imagen, hay que actualizar `credits.json` y ejecutar:
 
 ```bash
 node generateImageMap.js
 ```
+
+**Imágenes de este README:**
+
+- La cabecera ([`docs/presentacion/cabecera.jpg`](docs/presentacion/cabecera.jpg)) usa la fotografía [«Faro de Trafalgar al atardecer»](https://commons.wikimedia.org/wiki/File:Faro_de_Trafalgar_al_atardecer.jpg), de David Galindo Caballero, con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Se ha recortado, oscurecido y se le ha añadido texto. La cabecera resultante se distribuye con la misma licencia, CC BY-SA 4.0.
+- Las capturas ([`docs/screenshots/`](docs/screenshots/)) y la composición de pantallas ([`docs/presentacion/portada.jpg`](docs/presentacion/portada.jpg)) muestran fotografías de la app; sus créditos están en `credits.json` y en la pantalla de créditos.
 
 Los mapas usan teselas de **OpenStreetMap** (© colaboradores de OpenStreetMap, ODbL).
 
@@ -482,7 +564,6 @@ La prueba en Android se ha hecho a mano, sin herramientas automatizadas. Las pru
 
 ### Próximos pasos
 
-- Añadir las capturas de pantalla.
 - Incorporar las pruebas automatizadas al repositorio.
 - Desplegar la API con HTTPS y desactivar el tráfico sin cifrar en Android.
 - Firmar el APK con una clave propia de publicación.
@@ -494,4 +575,4 @@ La prueba en Android se ha hecho a mano, sin herramientas automatizadas. Las pru
 **José Diego Ramos Manzanares**
 Proyecto de portfolio · Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)
 
-[LinkedIn](https://www.linkedin.com/in/josediegoramos)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Jos%C3%A9%20Diego%20Ramos-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/josediegoramos)
